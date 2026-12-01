@@ -112,7 +112,7 @@ export default function Home() {
             <h1>
               Made to
               <br />
-              be felt<span>.</span>
+              be felt
             </h1>
 
             <div className={styles.heroDescription}>
@@ -121,16 +121,8 @@ export default function Home() {
                 Available for projects
               </span>
 
-              <p>
-                Une vision indépendante.
-                <br />
-                Des images qui racontent,
-                <br />
-                des histoires qui restent.
-              </p>
-
               <a href="#work" className={styles.discover}>
-                Explore our work ↘
+                Découvrir nos projets ↘
               </a>
             </div>
           </div>
@@ -290,15 +282,15 @@ export default function Home() {
         <section id="contact" className={styles.contact}>
 
           <div className={styles.sectionMeta}>
-            <span>(03) — Get in touch</span>
-            <span>Open for collaborations</span>
+            <span>(03) — Prenons contact</span>
+            <span>Ouvert aux collaborations</span>
           </div>
 
           <div className={`${styles.contactContent} ${styles.reveal}`}>
-            <p>Have something in mind?</p>
+            <p>Vous avez une idée ?</p>
 
             <a href="mailto:corybesson14@icloud.com">
-              Let's talk<span>↗</span>
+              Parlons-en<span>↗</span>
             </a>
 
             <p>
@@ -316,31 +308,25 @@ export default function Home() {
 
       <footer className={styles.footer}>
 
-        <div className={styles.footerTop}>
-          <div>
-            <span>BSN — Independent Visual Studio</span>
-            <span>Based in France.</span>
+        <div className={styles.footerBottom}>
+          <div className={styles.footerInfo}>
+            <a href="#home">Back to top ↑</a>
+            <div className={styles.footerCredits}>
+              <span>
+                © {new Date().getFullYear()} BSN.
+                All rights reserved.
+              </span>
+              <span>Independent visual production.</span>
+              <span>Designed with intention.</span>
+            </div>
           </div>
 
-          <a href="#home">Back to top ↑</a>
-        </div>
-
-        <img
-          className={styles.footerLogo}
-          src="/hero.jpg"
-          alt="BSN."
-          loading="lazy"
-        />
-
-        <div className={styles.footerBottom}>
-          <span>
-            © {new Date().getFullYear()} BSN.
-            All rights reserved.
-          </span>
-
-          <span>Independent visual production.</span>
-
-          <span>Designed with intention.</span>
+          <img
+            className={styles.footerLogo}
+            src="/hero.jpg"
+            alt="BSN."
+            loading="lazy"
+          />
         </div>
 
       </footer>

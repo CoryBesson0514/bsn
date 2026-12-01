@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 export default function MotionPage() {
   return (
     <main className="hero">
@@ -11,7 +9,7 @@ export default function MotionPage() {
         }}
       />
       <div className="hero-content">
-        <Link href="/#work">← Retour aux projets</Link>
+        <a href="/#work" aria-label="Retourner aux projets">← Retour aux projets</a>
         <h1>Motion</h1>
         <p>Les projets audiovisuels seront présentés ici.</p>
       </div>
