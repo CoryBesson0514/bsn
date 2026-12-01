@@ -76,6 +76,7 @@
 }
 
 .title {
+    font-family: var(--font-bodoni-moda), serif;
     font-size: clamp(52px, 11vw, 180px);
     font-weight: 500;
     letter-spacing: -.075em;
@@ -221,6 +222,7 @@
 }
 
 .eventHeading h2 {
+    font-family: var(--font-bodoni-moda), serif;
     color: var(--foreground);
     font-size: clamp(35px, 5vw, 80px);
     font-weight: 500;
