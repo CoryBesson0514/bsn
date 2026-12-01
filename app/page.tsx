@@ -1,8 +1,9 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
+import { createPortal } from 'react-dom';
 import styles from './home.module.css';
 
 const projects = [
@@ -26,6 +27,12 @@ const projects = [
 
 export default function Home() {
   const [menu, setMenu] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contactStatus, setContactStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -49,7 +56,10 @@ export default function Home() {
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenu(false);
+      if (event.key === 'Escape') {
+        setMenu(false);
+        setContactOpen(false);
+      }
     };
 
     window.addEventListener('keydown', close);
@@ -57,6 +67,67 @@ export default function Home() {
     return () =>
       window.removeEventListener('keydown', close);
   }, []);
+
+  useEffect(() => {
+    if (!contactOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [contactOpen]);
+
+  const openContact = () => {
+    setContactStatus(null);
+    setContactOpen(true);
+  };
+
+  const submitContact = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    setIsSending(true);
+    setContactStatus(null);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          email: formData.get('email'),
+          message: formData.get('message'),
+          company: formData.get('company'),
+        }),
+      });
+      const result = await response.json() as {
+        message?: string;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Impossible d’envoyer le message.');
+      }
+
+      setContactStatus({
+        type: 'success',
+        message: result.message || 'Votre message a bien été envoyé.',
+      });
+      form.reset();
+    } catch (error) {
+      setContactStatus({
+        type: 'error',
+        message: error instanceof Error
+          ? error.message
+          : 'Une erreur est survenue. Réessayez dans quelques instants.',
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <div className={styles.site} id="home">
@@ -289,9 +360,14 @@ export default function Home() {
           <div className={`${styles.contactContent} ${styles.reveal}`}>
             <p>Vous avez une idée ?</p>
 
-            <a href="mailto:corybesson14@icloud.com">
+            <button
+              type="button"
+              onClick={openContact}
+              aria-haspopup="dialog"
+              aria-expanded={contactOpen}
+            >
               Parlons-en<span>↗</span>
-            </a>
+            </button>
 
             <p>
               Une idée, une collaboration, un projet.
@@ -330,6 +406,112 @@ export default function Home() {
         </div>
 
       </footer>
+
+      {contactOpen && createPortal(
+        <div
+          className={styles.contactModalBackdrop}
+          onClick={() => setContactOpen(false)}
+        >
+          <section
+            className={styles.contactModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.contactModalHeader}>
+              <div>
+                <span className={styles.contactModalEyebrow}>
+                  BSN — CONTACT
+                </span>
+                <h2 id="contact-modal-title">Parlons de votre projet.</h2>
+              </div>
+              <button
+                className={styles.contactModalClose}
+                type="button"
+                onClick={() => setContactOpen(false)}
+                aria-label="Fermer le formulaire"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className={styles.contactModalIntro}>
+              Décrivez-moi votre idée, je vous répondrai au plus vite.
+            </p>
+
+            {contactStatus && (
+              <p
+                className={`${styles.contactFormStatus} ${
+                  contactStatus.type === 'success'
+                    ? styles.contactFormSuccess
+                    : styles.contactFormError
+                }`}
+                role={contactStatus.type === 'error' ? 'alert' : 'status'}
+              >
+                {contactStatus.message}
+              </p>
+            )}
+
+            <form className={styles.contactForm} onSubmit={submitContact}>
+              <label className={styles.contactHoneypot} aria-hidden="true">
+                Société
+                <input
+                  type="text"
+                  name="company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </label>
+
+              <label>
+                Votre nom
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  maxLength={100}
+                  required
+                  autoFocus
+                />
+              </label>
+
+              <label>
+                Votre adresse e-mail
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  required
+                />
+              </label>
+
+              <label>
+                Votre message
+                <textarea
+                  name="message"
+                  rows={4}
+                  minLength={10}
+                  maxLength={5000}
+                  required
+                />
+              </label>
+
+              <button type="submit" disabled={isSending}>
+                {isSending ? 'Envoi en cours…' : 'Envoyer le message'}
+                <span aria-hidden="true">↗</span>
+              </button>
+            </form>
+
+            <p className={styles.contactModalNote}>
+              Votre message sera envoyé directement à
+              {' '}corybesson14@icloud.com.
+            </p>
+          </section>
+        </div>,
+        document.body
+      )}
 
     </div>
   );

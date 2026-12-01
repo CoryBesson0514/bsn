@@ -267,17 +267,13 @@
 
 .projectGrid {
   display: grid;
-  grid-template-columns: 1.15fr .85fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5vw;
   align-items: start;
 }
 
 .project {
   display: block;
-}
-
-.project:nth-child(2) {
-  margin-top: 140px;
 }
 
 .projectMeta {
@@ -442,7 +438,15 @@
   line-height: 1.8;
 }
 
-.contactContent > a {
+.contactContent > button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -455,18 +459,191 @@
   transition: color .3s ease;
 }
 
-.contactContent > a:hover {
+.contactContent > button:hover {
   color: #888;
 }
 
-.contactContent > a span {
+.contactContent > button span {
   font-size: .55em;
   font-weight: 400;
   transition: transform .3s ease;
 }
 
-.contactContent > a:hover span {
+.contactContent > button:hover span {
   transform: translate(8px, -8px);
+}
+
+.contactModalBackdrop {
+  --white: #fff;
+  --black: #000;
+  --muted: #929292;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, .76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.contactModal {
+  width: min(100%, 640px);
+  max-height: min(820px, calc(100svh - 40px));
+  overflow: auto;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(255, 255, 255, .08), transparent 42%),
+    #101010;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .55);
+  color: var(--white);
+}
+
+.contactModalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.contactModalEyebrow {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .18em;
+}
+
+.contactModalHeader h2 {
+  font-family: var(--font-bodoni-moda), serif;
+  font-size: clamp(36px, 6vw, 58px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+
+.contactModalClose {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--white);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.contactModalClose:hover {
+  background: var(--white);
+  color: var(--black);
+}
+
+.contactModalIntro {
+  margin-top: 16px !important;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.contactForm {
+  display: grid;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.contactForm label {
+  display: grid;
+  gap: 9px;
+  color: #c7c7c7;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+.contactForm input,
+.contactForm textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 0;
+  outline: none;
+  background: rgba(255, 255, 255, .04);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: normal;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.contactForm textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.contactForm input:focus,
+.contactForm textarea:focus {
+  border-color: rgba(255, 255, 255, .65);
+  background: rgba(255, 255, 255, .07);
+}
+
+.contactForm button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--white);
+  background: var(--white);
+  color: var(--black);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.contactForm button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--white);
+}
+
+.contactForm button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.contactFormStatus {
+  margin-top: 20px !important;
+  padding: 12px 14px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.contactFormSuccess {
+  color: #8fd6a0;
+}
+
+.contactFormError {
+  color: #ff9a9a;
+}
+
+.contactModalNote {
+  margin-top: 18px !important;
+  color: #777;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.contactHoneypot {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 /* =========================================
@@ -717,7 +894,7 @@
     padding: 65px 0 80px;
   }
 
-  .contactContent > a {
+  .contactContent > button {
     font-size: clamp(48px, 13vw, 90px);
   }
 

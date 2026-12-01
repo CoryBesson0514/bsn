@@ -1,4 +1,12 @@
 # BSN Studio
-Node.js 20+ recommandé. `npm install`, puis `npm run dev`. Ouvrir http://localhost:3000. Pour Vercel, importer le dépôt Git, choisir Next.js et déployer. `npm run build` vérifie la compilation.
 
-Personnalisation : ajouter hero.jpg, automotive.jpg et motion.jpg dans public/ (photos personnelles). Sans ces fichiers, les fonds neutres restent visibles. Modifier les projets et remplacer contact@example.com dans app/page.tsx par votre adresse réelle avant publication. Les catégories sont des exemples éditoriaux, pas des réalisations attestées. Les styles sont dans app/globals.css. Pas de backend ni de formulaire serveur. Les interactions utilisent React. Aucune dépendance Tailwind ou Framer Motion nécessaire.
+Node.js 20+ recommandé. Lancer `npm install`, puis `npm run dev` et ouvrir http://localhost:3000. Pour Vercel, importer le dépôt Git, choisir Next.js et déployer. `npm run build` vérifie la compilation.
+
+## Formulaire de contact
+
+Le formulaire envoie les messages à `corybesson14@icloud.com` avec l’API Resend. Configurer ces variables dans `.env.local` en développement et dans les variables d’environnement de l’hébergement :
+
+- `RESEND_API_KEY` : clé API Resend, à garder secrète.
+- `CONTACT_FROM_EMAIL` : adresse expéditeur vérifiée dans Resend (par exemple `BSN <contact@votredomaine.fr>`).
+
+L’envoi reste désactivé tant que ces deux variables ne sont pas configurées. Les styles de la page sont dans `app/home.module.css`.
