@@ -3,330 +3,348 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import styles from './home.module.css';
 
 const projects = [
   {
+    number: '01',
     title: 'Automotive',
-    type: 'Culture automobile',
+    category: 'Automotive culture',
     image: '/automotive.jpg',
     href: '/automotive',
-    description:
-      'Une exploration visuelle de la passion automobile.',
+    description: 'Machines, passion & perspectives.',
   },
   {
+    number: '02',
     title: 'Motion',
-    type: 'Création audiovisuelle',
+    category: 'Film & visual production',
     image: '/motion.jpg',
     href: '/motion',
-    description:
-      'Des histoires racontées par le mouvement, la lumière et le son.',
+    description: 'Stories beyond the frame.',
   },
 ];
 
 export default function Home() {
   const [menu, setMenu] = useState(false);
 
-  // Animations au défilement
   useEffect(() => {
     const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
+      (entries) => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
+            entry.target.classList.add(styles.visible);
             observer.unobserve(entry.target);
           }
         });
       },
-      {
-        threshold: 0.1,
-      }
+      { threshold: 0.08 }
     );
 
-    document.querySelectorAll('.reveal').forEach(element => {
-      observer.observe(element);
-    });
+    document
+      .querySelectorAll(`.${styles.reveal}`)
+      .forEach((element) => observer.observe(element));
 
     return () => observer.disconnect();
   }, []);
 
-  // Fermeture du menu avec Échap
   useEffect(() => {
-    const close = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenu(false);
-      }
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenu(false);
     };
 
     window.addEventListener('keydown', close);
 
-    return () => {
+    return () =>
       window.removeEventListener('keydown', close);
-    };
   }, []);
 
   return (
-    <>
-      {/* =================================
-          HEADER
-      ================================= */}
+    <div className={styles.site} id="home">
 
-      <header>
-        <a className="logo" href="#home">
-          <img className="logo-image" src="/hero.jpg" alt="BSN" />
+      {/* NAVIGATION */}
+
+      <header className={styles.header}>
+        <a href="#home" className={styles.brand}>
+          <img src="/hero.jpg" alt="BSN." />
         </a>
 
-        <nav className={menu ? 'open' : ''}>
-          {[
-            ['Projets', 'work'],
-            ['Vision', 'vision'],
-            ['Contact', 'contact'],
-          ].map(([label, id]) => (
-            <a
-              key={id}
-              href={'#' + id}
-              onClick={() => setMenu(false)}
-            >
-              {label}
-            </a>
-          ))}
+        <nav
+          id="main-navigation"
+          className={`${styles.navigation} ${
+            menu ? styles.navigationOpen : ''
+          }`}
+        >
+          <a href="#work" onClick={() => setMenu(false)}>
+            Work
+          </a>
+
+          <a href="#studio" onClick={() => setMenu(false)}>
+            Studio
+          </a>
+
+          <a href="#contact" onClick={() => setMenu(false)}>
+            Contact ↗
+          </a>
         </nav>
 
         <button
-          className="menu"
+          className={styles.menuButton}
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
+          aria-controls="main-navigation"
         >
-          {menu ? 'Fermer' : 'Menu'}
+          {menu ? 'Close −' : 'Menu +'}
         </button>
-
-        <a
-          className="header-contact"
-          href="#contact"
-        >
-          Parlons création ↗
-        </a>
       </header>
 
       <main>
 
-        {/* =================================
-            HERO
-        ================================= */}
+        {/* HERO */}
 
-        <section id="home" className="hero">
+        <section className={styles.hero}>
 
-          <div className="hero-media" />
+          <div className={styles.heroMeta}>
+            <span>Independent visual studio</span>
+            <span>France — Est. 2026</span>
+          </div>
 
-          <div className="hero-content">
-
-            <div className="eyebrow">
-              <i />
-              STUDIO CRÉATIF INDÉPENDANT — FRANCE
-            </div>
-
+          <div className={styles.heroHeading}>
             <h1>
-              Beyond
+              Made to
               <br />
-              <em>the ordinary.</em>
+              be felt<span>.</span>
             </h1>
 
-            <div className="hero-bottom">
+            <div className={styles.heroDescription}>
+              <span className={styles.status}>
+                <i />
+                Available for projects
+              </span>
 
               <p>
-                Culture automobile.
+                Une vision indépendante.
                 <br />
-                Création audiovisuelle. Vision indépendante.
+                Des images qui racontent,
+                <br />
+                des histoires qui restent.
               </p>
 
-              <a
-                className="circle"
-                href="#work"
-                aria-label="Découvrir les projets"
-              >
-                ↓
+              <a href="#work" className={styles.discover}>
+                Explore our work ↘
               </a>
+            </div>
+          </div>
 
+          <Link
+            href="/automotive"
+            className={styles.heroVisual}
+            aria-label="Découvrir Automotive"
+          >
+            <img
+              src="/automotive.jpg"
+              alt="BSN Automotive photography"
+              fetchPriority="high"
+            />
+
+            <div className={styles.heroVisualOverlay}>
+              <span>BSN® / VISUAL EXPLORATION</span>
+              <span>01 — AUTOMOTIVE ↗</span>
+            </div>
+          </Link>
+
+          <div className={styles.heroCaption}>
+            <span>Photography / Film / Automotive</span>
+            <a href="#work">Scroll to explore ↓</a>
+          </div>
+
+        </section>
+
+        {/* SELECTED WORK */}
+
+        <section id="work" className={styles.work}>
+
+          <div className={styles.sectionMeta}>
+            <span>(01) — Portfolio</span>
+            <span>2026 / Ongoing</span>
+          </div>
+
+          <div className={`${styles.sectionHeading} ${styles.reveal}`}>
+            <h2>Selected<br />work.</h2>
+
+            <p>
+              Deux univers.
+              <br />
+              Une seule vision.
+            </p>
+          </div>
+
+          <div className={styles.projectGrid}>
+            {projects.map((project) => (
+              <Link
+                key={project.number}
+                href={project.href}
+                className={`${styles.project} ${styles.reveal}`}
+              >
+                <div className={styles.projectMeta}>
+                  <span>({project.number})</span>
+                  <span>{project.category}</span>
+                </div>
+
+                <div className={styles.projectImage}>
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                  />
+
+                  <div className={styles.projectAction}>
+                    ↗
+                  </div>
+                </div>
+
+                <div className={styles.projectInfo}>
+                  <h3>{project.title}</h3>
+                  <span>↗</span>
+                </div>
+
+                <p>{project.description}</p>
+              </Link>
+            ))}
+          </div>
+
+        </section>
+
+        {/* STUDIO */}
+
+        <section id="studio" className={styles.studio}>
+
+          <div className={styles.sectionMeta}>
+            <span>(02) — The studio</span>
+            <span>Independent by nature</span>
+          </div>
+
+          <div className={`${styles.studioHeading} ${styles.reveal}`}>
+            <h2>
+              More than
+              <br />
+              an image<span>.</span>
+            </h2>
+          </div>
+
+          <div className={styles.studioGrid}>
+
+            <div className={`${styles.studioImage} ${styles.reveal}`}>
+              <img
+                src="/motion.jpg"
+                alt="BSN visual production"
+                loading="lazy"
+              />
+
+              <span>BSN — Behind the vision</span>
+            </div>
+
+            <div className={`${styles.studioText} ${styles.reveal}`}>
+              <span className={styles.smallLabel}>
+                A different perspective.
+              </span>
+
+              <h3>
+                La création comme
+                moyen d'expression.
+              </h3>
+
+              <p>
+                BSN est un projet créatif indépendant
+                consacré à la photographie, à la culture
+                automobile et à la production audiovisuelle.
+              </p>
+
+              <p>
+                Une attention particulière à la lumière,
+                au mouvement et aux détails. Une approche
+                personnelle de chaque image, de chaque
+                histoire et de chaque projet.
+              </p>
+
+              <div className={styles.services}>
+                <div>
+                  <span>01</span>
+                  Photography
+                </div>
+                <div>
+                  <span>02</span>
+                  Film & Motion
+                </div>
+                <div>
+                  <span>03</span>
+                  Automotive
+                </div>
+              </div>
             </div>
 
           </div>
-
-          <span className="index">
-            BSN / EST. INDEPENDENT
-          </span>
-
         </section>
 
-        {/* =================================
-            PORTFOLIO
-        ================================= */}
+        {/* CONTACT */}
 
-        <section id="work" className="section">
+        <section id="contact" className={styles.contact}>
 
-          <div className="section-label">
-            01 / PORTFOLIO
+          <div className={styles.sectionMeta}>
+            <span>(03) — Get in touch</span>
+            <span>Open for collaborations</span>
           </div>
 
-          <div className="section-heading reveal">
+          <div className={`${styles.contactContent} ${styles.reveal}`}>
+            <p>Have something in mind?</p>
 
-            <h2>
-              Selected
+            <a href="mailto:corybesson14@icloud.com">
+              Let's talk<span>↗</span>
+            </a>
+
+            <p>
+              Une idée, une collaboration, un projet.
               <br />
-              <em>work.</em>
-            </h2>
-
-            <p>
-              Une approche personnelle de l’image.
-              <br />
-              Des univers à découvrir.
+              Donnons-lui vie.
             </p>
-
           </div>
-
-          <div className="projects">
-
-            {projects.map((project, index) => (
-
-              <Link
-                key={project.title}
-                href={project.href}
-                className="project reveal"
-                aria-label={`Découvrir ${project.title}`}
-              >
-
-                <div
-                  className={`project-image image-${index}`}
-                  style={{
-                    backgroundImage: `url(${project.image})`,
-                  }}
-                >
-
-                  <span className="project-number">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-
-                  <span className="project-arrow">
-                    ↗
-                  </span>
-
-                  <span className="image-word">
-                    {project.title}
-                  </span>
-
-                </div>
-
-                <div className="project-info">
-
-                  <strong>
-                    {project.title}
-                  </strong>
-
-                  <span>
-                    {project.type}
-                  </span>
-
-                </div>
-
-              </Link>
-
-            ))}
-
-          </div>
-
-        </section>
-
-        {/* =================================
-            VISION
-        ================================= */}
-
-        <section
-          id="vision"
-          className="section vision"
-        >
-
-          <div className="section-label">
-            02 / THE VISION
-          </div>
-
-          <h2 className="reveal">
-            One vision.
-            <br />
-            <em>No compromise.</em>
-          </h2>
-
-          <div className="vision-text reveal">
-
-            <p>
-              BSN est mon projet créatif indépendant.
-              Un espace pour explorer la culture
-              automobile et raconter des histoires
-              à travers l’image.
-            </p>
-
-            <p>
-              Mon ambition : créer des images qui
-              transmettent une émotion, avec une
-              attention particulière portée à la
-              lumière, au mouvement et à chaque détail.
-            </p>
-
-          </div>
-
-        </section>
-
-        {/* =================================
-            CONTACT
-        ================================= */}
-
-        <section
-          id="contact"
-          className="section contact"
-        >
-
-          <div className="section-label">
-            03 / CONTACT
-          </div>
-
-          <h2 className="reveal">
-            Let's create
-            <br />
-            <em>something.</em>
-          </h2>
-
-          <p>
-            Pour une collaboration ou un projet audiovisuel.
-          </p>
-
-          <a
-            className="contact-link"
-            href="mailto:corybesson14@icloud.com"
-          >
-            Prendre contact ↗
-          </a>
 
         </section>
 
       </main>
 
-      {/* =================================
-          FOOTER
-      ================================= */}
+      {/* FOOTER */}
 
-      <footer>
+      <footer className={styles.footer}>
 
-        <a className="logo" href="#home">
-          <img className="logo-image" src="/hero.jpg" alt="BSN" />
-        </a>
+        <div className={styles.footerTop}>
+          <div>
+            <span>BSN — Independent Visual Studio</span>
+            <span>Based in France.</span>
+          </div>
 
-        <span>
-          © {new Date().getFullYear()} BSN —
-          Independent Creative Studio
-        </span>
+          <a href="#home">Back to top ↑</a>
+        </div>
 
-        <a href="#home">
-          Retour en haut ↑
-        </a>
+        <img
+          className={styles.footerLogo}
+          src="/hero.jpg"
+          alt="BSN."
+          loading="lazy"
+        />
+
+        <div className={styles.footerBottom}>
+          <span>
+            © {new Date().getFullYear()} BSN.
+            All rights reserved.
+          </span>
+
+          <span>Independent visual production.</span>
+
+          <span>Designed with intention.</span>
+        </div>
 
       </footer>
-    </>
+
+    </div>
   );
 }
