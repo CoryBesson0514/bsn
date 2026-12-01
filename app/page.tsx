@@ -72,7 +72,7 @@ export default function Home() {
 
       <header>
         <a className="logo" href="#home">
-          BSN<span>.</span>
+          <img className="logo-image" src="/hero.jpg" alt="BSN" />
         </a>
 
         <nav className={menu ? 'open' : ''}>
@@ -314,7 +314,7 @@ export default function Home() {
       <footer>
 
         <a className="logo" href="#home">
-          BSN.
+          <img className="logo-image" src="/hero.jpg" alt="BSN" />
         </a>
 
         <span>
