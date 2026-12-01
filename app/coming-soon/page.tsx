@@ -7,7 +7,7 @@ export default function ComingSoon() {
     <main className={styles.page}>
       <section className={styles.content}>
         <Image
-          src="/logo-white.png"
+          src="/hero.jpg"
           alt="BSN."
           width={2172}
           height={724}

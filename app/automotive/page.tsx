@@ -211,7 +211,7 @@ export default function Automotive() {
 
       <header>
         <Link className="logo" href="/">
-          BSN<span>.</span>
+          <img className="logo-image" src="/hero.jpg" alt="BSN" />
         </Link>
 
         <nav className={menu ? 'open' : ''}>
@@ -525,7 +525,7 @@ export default function Automotive() {
       <footer>
 
         <Link className="logo" href="/">
-          BSN.
+          <img className="logo-image" src="/hero.jpg" alt="BSN" />
         </Link>
 
         <span>
