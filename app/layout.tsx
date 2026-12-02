@@ -2,7 +2,6 @@
 import type { Metadata } from 'next';
 import { Bodoni_Moda } from 'next/font/google';
 import './globals.css';
-
 import BSNIntro from './components/BSNIntro';
 
 const bodoniModa = Bodoni_Moda({
