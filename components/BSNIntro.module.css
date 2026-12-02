@@ -1,0 +1,127 @@
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #080808;
+  overflow: hidden;
+
+  animation: introExit 2.8s
+    cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.lockup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.symbol {
+  position: relative;
+  z-index: 2;
+
+  width: clamp(65px, 9vw, 110px);
+  flex-shrink: 0;
+
+  background: #080808;
+
+  animation: symbolAppear 0.85s
+    cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.symbol img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.reveal {
+  width: 0;
+  overflow: hidden;
+
+  animation: expand 0.95s
+    cubic-bezier(0.76, 0, 0.24, 1)
+    0.7s both;
+}
+
+.wordmark {
+  display: block;
+
+  width: clamp(105px, 15vw, 190px);
+  max-width: none;
+  height: auto;
+
+  padding-left: 18px;
+  box-sizing: content-box;
+
+  animation: slideRight 0.95s
+    cubic-bezier(0.76, 0, 0.24, 1)
+    0.7s both;
+}
+
+/* Apparition du monogramme */
+
+@keyframes symbolAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+    filter: blur(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Agrandissement du logo */
+
+@keyframes expand {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: calc(clamp(105px, 15vw, 190px) + 18px);
+  }
+}
+
+/* BSN. glisse vers la droite */
+
+@keyframes slideRight {
+  from {
+    transform: translateX(-105%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Disparition de l'écran d'introduction */
+
+@keyframes introExit {
+  0%, 75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
