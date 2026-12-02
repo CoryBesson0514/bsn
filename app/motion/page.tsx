@@ -1,27 +1,13 @@
 
 import Link from 'next/link';
+import SiteHeader from '../components/SiteHeader';
 import styles from './motion.module.css';
 
 export default function MotionPage() {
   return (
-    <main className={styles.page} id="top">
-
-      {/* NAVIGATION */}
-
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand}>
-          <img
-            src="/animation/BSN%20New%20Logo%20White.png"
-            alt="BSN"
-          />
-        </Link>
-
-        <nav className={styles.navigation}>
-          <Link href="/#work">Work</Link>
-          <Link href="/#studio">Studio</Link>
-          <Link href="/#contact">Contact ↗</Link>
-        </nav>
-      </header>
+    <>
+      <SiteHeader />
+      <main className={styles.page} id="top">
 
       {/* CINEMATIC VIDEO HERO */}
 
@@ -250,6 +236,7 @@ export default function MotionPage() {
 
       </footer>
 
-    </main>
+      </main>
+    </>
   );
 }

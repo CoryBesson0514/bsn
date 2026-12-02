@@ -4,6 +4,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
+import SiteHeader from './components/SiteHeader';
 import styles from './home.module.css';
 
 /* =========================================
@@ -39,7 +40,6 @@ const projects = [
 ];
 
 export default function Home() {
-  const [menu, setMenu] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
 
   const [contactStatus, setContactStatus] = useState<{
@@ -80,7 +80,6 @@ export default function Home() {
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMenu(false);
         setContactOpen(false);
       }
     };
@@ -178,63 +177,7 @@ export default function Home() {
 
   return (
     <div className={styles.site} id="home">
-
-      {/* =====================================
-          NAVIGATION
-      ===================================== */}
-
-      <header className={styles.header}>
-
-        <a
-          href="#home"
-          className={styles.brand}
-          aria-label="BSN — Accueil"
-        >
-          <img
-            src="/hero.jpg"
-            alt="BSN."
-          />
-        </a>
-
-        <nav
-          id="main-navigation"
-          className={`${styles.navigation} ${
-            menu ? styles.navigationOpen : ''
-          }`}
-        >
-          <a
-            href="#work"
-            onClick={() => setMenu(false)}
-          >
-            Work
-          </a>
-
-          <a
-            href="#studio"
-            onClick={() => setMenu(false)}
-          >
-            Studio
-          </a>
-
-          <a
-            href="#contact"
-            onClick={() => setMenu(false)}
-          >
-            Contact ↗
-          </a>
-        </nav>
-
-        <button
-          type="button"
-          className={styles.menuButton}
-          onClick={() => setMenu((previous) => !previous)}
-          aria-expanded={menu}
-          aria-controls="main-navigation"
-        >
-          {menu ? 'Close −' : 'Menu +'}
-        </button>
-
-      </header>
+      <SiteHeader />
 
       <main>
 

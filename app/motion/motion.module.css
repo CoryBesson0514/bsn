@@ -25,51 +25,6 @@
 }
 
 /* =========================================
-   NAVIGATION
-========================================= */
-
-.header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 20;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  width: 100%;
-  padding: 28px 5%;
-}
-
-.brand {
-  display: block;
-  width: 125px;
-}
-
-.brand img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.navigation {
-  display: flex;
-  align-items: center;
-  gap: 35px;
-}
-
-.navigation a {
-  font-size: 13px;
-  opacity: 0.8;
-  transition: opacity 0.3s ease;
-}
-
-.navigation a:hover {
-  opacity: 1;
-}
-
-/* =========================================
    CINEMATIC HERO
 ========================================= */
 
@@ -482,22 +437,6 @@
 ========================================= */
 
 @media (max-width: 768px) {
-
-  .header {
-    padding: 22px 6%;
-  }
-
-  .brand {
-    width: 90px;
-  }
-
-  .navigation {
-    gap: 15px;
-  }
-
-  .navigation a {
-    font-size: 11px;
-  }
 
   .heroContent {
     padding-bottom: 45px;

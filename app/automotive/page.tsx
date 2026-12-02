@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import SiteHeader from '../components/SiteHeader';
 import styles from './automotive.module.css';
 
 /* =========================================
@@ -46,12 +47,20 @@ function getFilename(url: string) {
   );
 }
 
+function getCoverIndex(photos: string[]) {
+  const index = photos.findIndex(photo =>
+    /^cover\./i.test(getFilename(photo))
+  );
+
+  return index < 0 ? 0 : index;
+}
+
 export default function Automotive() {
-
-  const [menu, setMenu] = useState(false);
-
   const [collections, setCollections] =
     useState<Collections>({});
+
+  const [coverIndices, setCoverIndices] =
+    useState<Record<string, number>>({});
 
   const [loading, setLoading] = useState(true);
 
@@ -105,6 +114,28 @@ export default function Automotive() {
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const slideshowCollections = Object.entries(collections)
+      .filter(([, photos]) => photos.length > 1);
+
+    if (slideshowCollections.length === 0) return;
+
+    const interval = window.setInterval(() => {
+      setCoverIndices(current => {
+        const next = { ...current };
+
+        for (const [id, photos] of slideshowCollections) {
+          const currentIndex = current[id] ?? getCoverIndex(photos);
+          next[id] = (currentIndex + 1) % photos.length;
+        }
+
+        return next;
+      });
+    }, 10_000);
+
+    return () => window.clearInterval(interval);
+  }, [collections]);
 
   /* =========================================
      GENERATION AUTOMATIQUE DES CHAPITRES
@@ -168,7 +199,6 @@ export default function Automotive() {
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setGallery(null);
-        setMenu(false);
       }
 
       if (event.key === 'ArrowRight') {
@@ -207,53 +237,7 @@ export default function Automotive() {
 
   return (
     <>
-      {/* HEADER */}
-
-      <header>
-        <Link className="logo" href="/">
-          <img className="logo-image" src="/hero.jpg" alt="BSN" />
-        </Link>
-
-        <nav className={menu ? 'open' : ''}>
-
-          <Link
-            href="/#work"
-            onClick={() => setMenu(false)}
-          >
-            Projets
-          </Link>
-
-          <Link
-            href="/#vision"
-            onClick={() => setMenu(false)}
-          >
-            Vision
-          </Link>
-
-          <Link
-            href="/#contact"
-            onClick={() => setMenu(false)}
-          >
-            Contact
-          </Link>
-
-        </nav>
-
-        <button
-          className="menu"
-          onClick={() => setMenu(!menu)}
-          aria-expanded={menu}
-        >
-          {menu ? 'Fermer' : 'Menu'}
-        </button>
-
-        <Link
-          className="header-contact"
-          href="/#contact"
-        >
-          Parlons création ↗
-        </Link>
-      </header>
+      <SiteHeader />
 
       <main className={styles.page}>
 
@@ -268,7 +252,7 @@ export default function Automotive() {
               className={styles.back}
             >
               <span>←</span>
-              Retour au portfolio
+              Accueil
             </Link>
 
             <div className={styles.eyebrow}>
@@ -343,10 +327,9 @@ export default function Automotive() {
 
               const photos = event.photos;
 
-              const cover =
-                photos.find(photo =>
-                  /^cover\./i.test(getFilename(photo))
-                ) || photos[0];
+              const coverIndex =
+                coverIndices[event.id] ?? getCoverIndex(photos);
+              const cover = photos[coverIndex];
 
               const visiblePhotos = expanded[event.id]
                 ? photos
@@ -383,7 +366,7 @@ export default function Automotive() {
                       setGallery({
                         title: event.title,
                         photos,
-                        index: photos.indexOf(cover),
+                        index: coverIndex,
                       })
                     }
                   >
@@ -400,7 +383,7 @@ export default function Automotive() {
                     />
 
                     <span className={styles.coverTag}>
-                      BSN / EVENT ARCHIVE
+                      BSN / ARCHIVE
                     </span>
 
                     <span className={styles.coverArrow}>
