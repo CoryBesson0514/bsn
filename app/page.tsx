@@ -245,7 +245,13 @@ export default function Home() {
         <section className={styles.hero}>
 
           <div className={styles.heroMeta}>
-            <span>Independent visual studio</span>
+            <div className={styles.heroMetaGroup}>
+              <span>Independent visual studio</span>
+              <span className={styles.status}>
+                <i />
+                Available for projects
+              </span>
+            </div>
             <span>France — Est. 2026</span>
           </div>
 
@@ -258,12 +264,6 @@ export default function Home() {
             </h1>
 
             <div className={styles.heroDescription}>
-
-              <span className={styles.status}>
-                <i />
-                Available for projects
-              </span>
-
               <a
                 href="#work"
                 className={styles.discover}
