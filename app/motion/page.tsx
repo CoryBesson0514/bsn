@@ -128,7 +128,7 @@ export default function MotionPage() {
             </div>
 
             <div className={styles.cardMeta}>
-              <span>01 — On location</span>
+              <span>01 — Shooting photos OPC</span>
               <span>Production</span>
             </div>
 
@@ -147,11 +147,9 @@ export default function MotionPage() {
             </div>
 
             <div className={styles.cardMeta}>
-              <span>02 — In the studio</span>
+              <span>02 — Shooting photos OPC</span>
               <span>Post-production</span>
             </div>
-
-            <h3>Beyond the edit.</h3>
 
           </article>
 
