@@ -6,6 +6,19 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import styles from './home.module.css';
 
+/* =========================================
+   SOCIAL NETWORKS
+========================================= */
+
+const socialLinks = {
+  instagram: 'https://www.instagram.com/VOTRE_PSEUDO/',
+  tiktok: 'https://www.tiktok.com/@VOTRE_PSEUDO',
+};
+
+/* =========================================
+   PROJECTS
+========================================= */
+
 const projects = [
   {
     number: '01',
@@ -28,11 +41,17 @@ const projects = [
 export default function Home() {
   const [menu, setMenu] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+
   const [contactStatus, setContactStatus] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
   const [isSending, setIsSending] = useState(false);
+
+  /* =========================================
+     SCROLL ANIMATIONS
+  ========================================= */
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -54,6 +73,10 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
+  /* =========================================
+     KEYBOARD
+  ========================================= */
+
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -64,14 +87,20 @@ export default function Home() {
 
     window.addEventListener('keydown', close);
 
-    return () =>
+    return () => {
       window.removeEventListener('keydown', close);
+    };
   }, []);
+
+  /* =========================================
+     MODAL SCROLL LOCK
+  ========================================= */
 
   useEffect(() => {
     if (!contactOpen) return;
 
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = 'hidden';
 
     return () => {
@@ -79,13 +108,20 @@ export default function Home() {
     };
   }, [contactOpen]);
 
+  /* =========================================
+     CONTACT
+  ========================================= */
+
   const openContact = () => {
     setContactStatus(null);
     setContactOpen(true);
   };
 
-  const submitContact = async (event: FormEvent<HTMLFormElement>) => {
+  const submitContact = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
+
     const form = event.currentTarget;
     const formData = new FormData(form);
 
@@ -95,7 +131,11 @@ export default function Home() {
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+
+        headers: {
+          'Content-Type': 'application/json',
+        },
+
         body: JSON.stringify({
           name: formData.get('name'),
           email: formData.get('email'),
@@ -103,26 +143,33 @@ export default function Home() {
           company: formData.get('company'),
         }),
       });
-      const result = await response.json() as {
+
+      const result = (await response.json()) as {
         message?: string;
         error?: string;
       };
 
       if (!response.ok) {
-        throw new Error(result.error || 'Impossible d’envoyer le message.');
+        throw new Error(
+          result.error || 'Impossible d’envoyer le message.'
+        );
       }
 
       setContactStatus({
         type: 'success',
-        message: result.message || 'Votre message a bien été envoyé.',
+        message:
+          result.message ||
+          'Votre message a bien été envoyé.',
       });
+
       form.reset();
     } catch (error) {
       setContactStatus({
         type: 'error',
-        message: error instanceof Error
-          ? error.message
-          : 'Une erreur est survenue. Réessayez dans quelques instants.',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Une erreur est survenue. Réessayez dans quelques instants.',
       });
     } finally {
       setIsSending(false);
@@ -132,11 +179,21 @@ export default function Home() {
   return (
     <div className={styles.site} id="home">
 
-      {/* NAVIGATION */}
+      {/* =====================================
+          NAVIGATION
+      ===================================== */}
 
       <header className={styles.header}>
-        <a href="#home" className={styles.brand}>
-          <img src="/hero.jpg" alt="BSN." />
+
+        <a
+          href="#home"
+          className={styles.brand}
+          aria-label="BSN — Accueil"
+        >
+          <img
+            src="/hero.jpg"
+            alt="BSN."
+          />
         </a>
 
         <nav
@@ -145,32 +202,45 @@ export default function Home() {
             menu ? styles.navigationOpen : ''
           }`}
         >
-          <a href="#work" onClick={() => setMenu(false)}>
+          <a
+            href="#work"
+            onClick={() => setMenu(false)}
+          >
             Work
           </a>
 
-          <a href="#studio" onClick={() => setMenu(false)}>
+          <a
+            href="#studio"
+            onClick={() => setMenu(false)}
+          >
             Studio
           </a>
 
-          <a href="#contact" onClick={() => setMenu(false)}>
+          <a
+            href="#contact"
+            onClick={() => setMenu(false)}
+          >
             Contact ↗
           </a>
         </nav>
 
         <button
+          type="button"
           className={styles.menuButton}
-          onClick={() => setMenu(!menu)}
+          onClick={() => setMenu((previous) => !previous)}
           aria-expanded={menu}
           aria-controls="main-navigation"
         >
           {menu ? 'Close −' : 'Menu +'}
         </button>
+
       </header>
 
       <main>
 
-        {/* HERO */}
+        {/* =====================================
+            HERO
+        ===================================== */}
 
         <section className={styles.hero}>
 
@@ -180,6 +250,7 @@ export default function Home() {
           </div>
 
           <div className={styles.heroHeading}>
+
             <h1>
               Made to
               <br />
@@ -187,15 +258,21 @@ export default function Home() {
             </h1>
 
             <div className={styles.heroDescription}>
+
               <span className={styles.status}>
                 <i />
                 Available for projects
               </span>
 
-              <a href="#work" className={styles.discover}>
+              <a
+                href="#work"
+                className={styles.discover}
+              >
                 Découvrir nos projets ↘
               </a>
+
             </div>
+
           </div>
 
           <Link
@@ -203,6 +280,7 @@ export default function Home() {
             className={styles.heroVisual}
             aria-label="Découvrir Automotive"
           >
+
             <img
               src="/automotive.jpg"
               alt="BSN Automotive photography"
@@ -213,47 +291,70 @@ export default function Home() {
               <span>BSN® / VISUAL EXPLORATION</span>
               <span>01 — AUTOMOTIVE ↗</span>
             </div>
+
           </Link>
 
           <div className={styles.heroCaption}>
-            <span>Photography / Film / Automotive</span>
-            <a href="#work">Scroll to explore ↓</a>
+            <span>
+              Photography / Film / Automotive
+            </span>
+
+            <a href="#work">
+              Scroll to explore ↓
+            </a>
           </div>
 
         </section>
 
-        {/* SELECTED WORK */}
+        {/* =====================================
+            SELECTED WORK
+        ===================================== */}
 
-        <section id="work" className={styles.work}>
+        <section
+          id="work"
+          className={styles.work}
+        >
 
           <div className={styles.sectionMeta}>
             <span>(01) — Portfolio</span>
             <span>2026 / Ongoing</span>
           </div>
 
-          <div className={`${styles.sectionHeading} ${styles.reveal}`}>
-            <h2>Selected<br />work.</h2>
+          <div
+            className={`${styles.sectionHeading} ${styles.reveal}`}
+          >
+
+            <h2>
+              Selected
+              <br />
+              work.
+            </h2>
 
             <p>
               Deux univers.
               <br />
               Une seule vision.
             </p>
+
           </div>
 
           <div className={styles.projectGrid}>
+
             {projects.map((project) => (
+
               <Link
                 key={project.number}
                 href={project.href}
                 className={`${styles.project} ${styles.reveal}`}
               >
+
                 <div className={styles.projectMeta}>
                   <span>({project.number})</span>
                   <span>{project.category}</span>
                 </div>
 
                 <div className={styles.projectImage}>
+
                   <img
                     src={project.image}
                     alt={project.title}
@@ -263,6 +364,7 @@ export default function Home() {
                   <div className={styles.projectAction}>
                     ↗
                   </div>
+
                 </div>
 
                 <div className={styles.projectInfo}>
@@ -271,49 +373,70 @@ export default function Home() {
                 </div>
 
                 <p>{project.description}</p>
+
               </Link>
+
             ))}
+
           </div>
 
         </section>
 
-        {/* STUDIO */}
+        {/* =====================================
+            STUDIO
+        ===================================== */}
 
-        <section id="studio" className={styles.studio}>
+        <section
+          id="studio"
+          className={styles.studio}
+        >
 
           <div className={styles.sectionMeta}>
             <span>(02) — The studio</span>
             <span>Independent by nature</span>
           </div>
 
-          <div className={`${styles.studioHeading} ${styles.reveal}`}>
+          <div
+            className={`${styles.studioHeading} ${styles.reveal}`}
+          >
+
             <h2>
               More than
               <br />
               an image<span>.</span>
             </h2>
+
           </div>
 
           <div className={styles.studioGrid}>
 
-            <div className={`${styles.studioImage} ${styles.reveal}`}>
+            <div
+              className={`${styles.studioImage} ${styles.reveal}`}
+            >
+
               <img
                 src="/motion.jpg"
                 alt="BSN visual production"
                 loading="lazy"
               />
 
-              <span>BSN — Behind the vision</span>
+              <span>
+                BSN — Behind the vision
+              </span>
+
             </div>
 
-            <div className={`${styles.studioText} ${styles.reveal}`}>
+            <div
+              className={`${styles.studioText} ${styles.reveal}`}
+            >
+
               <span className={styles.smallLabel}>
                 A different perspective.
               </span>
 
               <h3>
                 La création comme
-                moyen d'expression.
+                moyen d&apos;expression.
               </h3>
 
               <p>
@@ -330,34 +453,48 @@ export default function Home() {
               </p>
 
               <div className={styles.services}>
+
                 <div>
                   <span>01</span>
                   Photography
                 </div>
+
                 <div>
                   <span>02</span>
                   Film & Motion
                 </div>
+
                 <div>
                   <span>03</span>
                   Automotive
                 </div>
+
               </div>
+
             </div>
 
           </div>
+
         </section>
 
-        {/* CONTACT */}
+        {/* =====================================
+            CONTACT
+        ===================================== */}
 
-        <section id="contact" className={styles.contact}>
+        <section
+          id="contact"
+          className={styles.contact}
+        >
 
           <div className={styles.sectionMeta}>
             <span>(03) — Prenons contact</span>
             <span>Ouvert aux collaborations</span>
           </div>
 
-          <div className={`${styles.contactContent} ${styles.reveal}`}>
+          <div
+            className={`${styles.contactContent} ${styles.reveal}`}
+          >
+
             <p>Vous avez une idée ?</p>
 
             <button
@@ -374,144 +511,303 @@ export default function Home() {
               <br />
               Donnons-lui vie.
             </p>
+
           </div>
 
         </section>
 
       </main>
 
-      {/* FOOTER */}
+      {/* =====================================
+          FOOTER
+      ===================================== */}
 
       <footer className={styles.footer}>
 
         <div className={styles.footerBottom}>
+
           <div className={styles.footerInfo}>
-            <a href="#home">Back to top ↑</a>
+
+            <a href="#home">
+              Back to top ↑
+            </a>
+
+            {/* SOCIAL NETWORKS */}
+
+            <div className={styles.footerSocials}>
+
+              {/* INSTAGRAM */}
+
+              <a
+                href={socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialLink}
+                aria-label="BSN sur Instagram"
+                title="Instagram"
+              >
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+
+                  <rect
+                    x="2"
+                    y="2"
+                    width="20"
+                    height="20"
+                    rx="5"
+                  />
+
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="4.5"
+                  />
+
+                  <circle
+                    cx="18"
+                    cy="6"
+                    r="1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+
+                </svg>
+
+              </a>
+
+              {/* TIKTOK */}
+
+              <a
+                href={socialLinks.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialLink}
+                aria-label="BSN sur TikTok"
+                title="TikTok"
+              >
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+
+                  <path d="M16.6 2c.4 2.5 1.8 4 4.4 4.2v3.4a8.6 8.6 0 0 1-4.4-1.4v6.9a6.6 6.6 0 1 1-6.6-6.6c.4 0 .7 0 1 .1v3.5a3.3 3.3 0 1 0 2.2 3.1V2z" />
+
+                </svg>
+
+              </a>
+
+            </div>
+
+            {/* COPYRIGHT */}
+
             <div className={styles.footerCredits}>
+
               <span>
                 © {new Date().getFullYear()} BSN.
                 All rights reserved.
               </span>
-              <span>Independent visual production.</span>
-              <span>Designed with intention.</span>
+
+              <span>
+                Independent visual production.
+              </span>
+
+              <span>
+                Designed with intention.
+              </span>
+
             </div>
+
           </div>
 
           <img
             className={styles.footerLogo}
-            src="/hero.jpg"
+            src="/animation/BSN%20New%20Logo%20White.png"
             alt="BSN."
             loading="lazy"
           />
+
         </div>
 
       </footer>
 
-      {contactOpen && createPortal(
-        <div
-          className={styles.contactModalBackdrop}
-          onClick={() => setContactOpen(false)}
-        >
-          <section
-            className={styles.contactModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="contact-modal-title"
-            onClick={(event) => event.stopPropagation()}
+      {/* =====================================
+          CONTACT MODAL
+      ===================================== */}
+
+      {contactOpen &&
+        createPortal(
+
+          <div
+            className={styles.contactModalBackdrop}
+            onClick={() => setContactOpen(false)}
           >
-            <div className={styles.contactModalHeader}>
-              <div>
-                <span className={styles.contactModalEyebrow}>
-                  BSN — CONTACT
-                </span>
-                <h2 id="contact-modal-title">Parlons de votre projet.</h2>
+
+            <section
+              className={styles.contactModal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="contact-modal-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+
+              <div className={styles.contactModalHeader}>
+
+                <div>
+
+                  <span
+                    className={styles.contactModalEyebrow}
+                  >
+                    BSN — CONTACT
+                  </span>
+
+                  <h2 id="contact-modal-title">
+                    Parlons de votre projet.
+                  </h2>
+
+                </div>
+
+                <button
+                  className={styles.contactModalClose}
+                  type="button"
+                  onClick={() => setContactOpen(false)}
+                  aria-label="Fermer le formulaire"
+                >
+                  ×
+                </button>
+
               </div>
-              <button
-                className={styles.contactModalClose}
-                type="button"
-                onClick={() => setContactOpen(false)}
-                aria-label="Fermer le formulaire"
-              >
-                ×
-              </button>
-            </div>
 
-            <p className={styles.contactModalIntro}>
-              Décrivez-moi votre idée, je vous répondrai au plus vite.
-            </p>
-
-            {contactStatus && (
-              <p
-                className={`${styles.contactFormStatus} ${
-                  contactStatus.type === 'success'
-                    ? styles.contactFormSuccess
-                    : styles.contactFormError
-                }`}
-                role={contactStatus.type === 'error' ? 'alert' : 'status'}
-              >
-                {contactStatus.message}
+              <p className={styles.contactModalIntro}>
+                Décrivez-moi votre idée, je vous
+                répondrai au plus vite.
               </p>
-            )}
 
-            <form className={styles.contactForm} onSubmit={submitContact}>
-              <label className={styles.contactHoneypot} aria-hidden="true">
-                Société
-                <input
-                  type="text"
-                  name="company"
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
-              </label>
+              {/* CONTACT STATUS */}
 
-              <label>
-                Votre nom
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  maxLength={100}
-                  required
-                  autoFocus
-                />
-              </label>
+              {contactStatus && (
 
-              <label>
-                Votre adresse e-mail
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  maxLength={254}
-                  required
-                />
-              </label>
+                <p
+                  className={`${styles.contactFormStatus} ${
+                    contactStatus.type === 'success'
+                      ? styles.contactFormSuccess
+                      : styles.contactFormError
+                  }`}
+                  role={
+                    contactStatus.type === 'error'
+                      ? 'alert'
+                      : 'status'
+                  }
+                >
+                  {contactStatus.message}
+                </p>
 
-              <label>
-                Votre message
-                <textarea
-                  name="message"
-                  rows={4}
-                  minLength={10}
-                  maxLength={5000}
-                  required
-                />
-              </label>
+              )}
 
-              <button type="submit" disabled={isSending}>
-                {isSending ? 'Envoi en cours…' : 'Envoyer le message'}
-                <span aria-hidden="true">↗</span>
-              </button>
-            </form>
+              {/* CONTACT FORM */}
 
-            <p className={styles.contactModalNote}>
-              Votre message sera envoyé directement à
-              {' '}corybesson14@icloud.com.
-            </p>
-          </section>
-        </div>,
-        document.body
-      )}
+              <form
+                className={styles.contactForm}
+                onSubmit={submitContact}
+              >
+
+                <label
+                  className={styles.contactHoneypot}
+                  aria-hidden="true"
+                >
+                  Société
+
+                  <input
+                    type="text"
+                    name="company"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+
+                </label>
+
+                <label>
+
+                  Votre nom
+
+                  <input
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    maxLength={100}
+                    required
+                    autoFocus
+                  />
+
+                </label>
+
+                <label>
+
+                  Votre adresse e-mail
+
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    required
+                  />
+
+                </label>
+
+                <label>
+
+                  Votre message
+
+                  <textarea
+                    name="message"
+                    rows={4}
+                    minLength={10}
+                    maxLength={5000}
+                    required
+                  />
+
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={isSending}
+                >
+                  {isSending
+                    ? 'Envoi en cours…'
+                    : 'Envoyer le message'}
+
+                  <span aria-hidden="true">
+                    ↗
+                  </span>
+
+                </button>
+
+              </form>
+
+              <p className={styles.contactModalNote}>
+                Votre message sera envoyé directement à
+                {' '}corybesson14@icloud.com.
+              </p>
+
+            </section>
+
+          </div>,
+
+          document.body
+
+        )}
 
     </div>
   );

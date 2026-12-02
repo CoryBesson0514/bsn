@@ -944,3 +944,88 @@
     transition: none !important;
   }
 }
+
+
+/* =========================================
+   BSN — SOCIAL NETWORKS
+========================================= */
+
+.footerSocials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.footerSocials .socialLink {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+
+  color: #f2f0eb;
+  background: transparent;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+
+  text-decoration: none;
+  overflow: hidden;
+
+  transition:
+    background 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.socialLink svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+
+  transition: transform 0.35s ease;
+}
+
+/* HOVER */
+
+.footerSocials .socialLink:hover {
+  background: #f2f0eb;
+  color: #080808;
+  border-color: #f2f0eb;
+
+  transform: translateY(-4px);
+}
+
+.socialLink:hover svg {
+  transform: scale(1.1);
+}
+
+.socialLink:active {
+  transform: scale(0.95);
+}
+
+.socialLink:focus-visible {
+  outline: 2px solid #f2f0eb;
+  outline-offset: 4px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .footerSocials {
+    gap: 10px;
+    margin: 18px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footerSocials .socialLink,
+  .socialLink svg {
+    transition: none;
+  }
+}
