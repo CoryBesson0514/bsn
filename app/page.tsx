@@ -358,7 +358,7 @@ export default function Home() {
             >
 
               <img
-                src="/motion.jpg"
+                src="/IMG_2434.JPEG"
                 alt="BSN visual production"
                 loading="lazy"
               />
