@@ -34,18 +34,31 @@ export default function MotionPage() {
             loop
             muted
             playsInline
-            preload="metadata"
-            poster="/motion.jpg"
+            preload="auto"
             aria-hidden="true"
           >
             <source
-              src="/motion/backstage.mp4"
+              src="/loop_video_crew.mp4"
               type="video/mp4"
             />
           </video>
         </div>
 
         <div className={styles.heroGradient} />
+
+        {/* VIDEO COPYRIGHT */}
+
+        <a
+          className={styles.videoCredit}
+          href="https://www.instagram.com/reveredcinema"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Crédit vidéo : Revered Cinema Inc. sur Instagram"
+        >
+          © Revered Cinema Inc.
+        </a>
+
+        {/* HERO CONTENT */}
 
         <div className={styles.heroContent}>
 

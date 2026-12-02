@@ -575,3 +575,52 @@
     transition: none;
   }
 }
+
+/* =========================================
+   VIDEO COPYRIGHT — REVERED CINEMA
+========================================= */
+
+.videoCredit {
+  position: absolute;
+  top: 105px;
+  right: 4.5%;
+  bottom: auto;
+  z-index: 3;
+
+  display: inline-flex;
+  align-items: center;
+
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .5px;
+  text-transform: none;
+  text-decoration: none;
+
+  color: rgba(255, 255, 255, .75) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .8);
+
+  cursor: pointer;
+  transition: color .3s ease;
+}
+
+.videoCredit:hover {
+  color: #ffffff !important;
+}
+
+.videoCredit:focus-visible {
+  outline: 1px solid #ffffff;
+  outline-offset: 5px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .videoCredit {
+    top: 85px;
+    right: 6%;
+    bottom: auto;
+
+    font-size: 9px;
+    letter-spacing: .3px;
+  }
+}
