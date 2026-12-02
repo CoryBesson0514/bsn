@@ -526,11 +526,11 @@ export default function Home() {
 
         <div className={styles.footerBottom}>
 
-          <div className={styles.footerInfo}>
+          <a className={styles.footerBackToTop} href="#home">
+            Back to top ↑
+          </a>
 
-            <a href="#home">
-              Back to top ↑
-            </a>
+          <div className={styles.footerInfo}>
 
             {/* SOCIAL NETWORKS */}
 
