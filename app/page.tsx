@@ -11,7 +11,7 @@ import styles from './home.module.css';
 ========================================= */
 
 const socialLinks = {
-  instagram: 'https://www.instagram.com/VOTRE_PSEUDO/',
+  instagram: 'https://www.instagram.com/bsn.visualstudio/',
   tiktok: 'https://www.tiktok.com/@VOTRE_PSEUDO',
 };
 
