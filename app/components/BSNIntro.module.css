@@ -1,37 +1,41 @@
 
 .intro {
-  position: fixed;
+  position: fixed !important;
   inset: 0;
-  z-index: 99999;
+  z-index: 2147483647;
 
   display: flex;
   align-items: center;
   justify-content: center;
+
+  width: 100%;
+  height: 100dvh;
 
   background: #080808;
   overflow: hidden;
 
-  animation: introExit 2.8s
-    cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation: introExit 0.7s ease 2.8s forwards;
 }
 
-.lockup {
+.logo {
   display: flex;
   align-items: center;
   justify-content: center;
+
+  animation: logoExit 0.7s ease 2.8s forwards;
 }
 
-.symbol {
-  position: relative;
-  z-index: 2;
+/* B */
 
-  width: clamp(65px, 9vw, 110px);
+.symbol {
+  width: clamp(70px, 12vw, 140px);
   flex-shrink: 0;
 
-  background: #080808;
+  opacity: 0;
 
-  animation: symbolAppear 0.85s
-    cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: symbolIn 0.8s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    0.2s forwards;
 }
 
 .symbol img {
@@ -40,37 +44,64 @@
   height: auto;
 }
 
+/* BARRE */
+
+.band {
+  width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  animation: bandExpand 0.6s
+    cubic-bezier(0.76, 0, 0.24, 1)
+    0.6s forwards;
+}
+
+.band img {
+  display: block;
+  width: 5px;
+  height: 75px;
+  object-fit: fill;
+  max-width: none;
+  margin: 0 15px;
+
+  transform: scaleY(0);
+
+  animation: bandIn 0.6s ease
+    0.6s forwards;
+}
+
+/* BSN. */
+
 .reveal {
   width: 0;
   overflow: hidden;
+  flex-shrink: 0;
 
-  animation: expand 0.95s
+  animation: revealExpand 1s
     cubic-bezier(0.76, 0, 0.24, 1)
-    0.7s both;
+    1s forwards;
 }
 
 .wordmark {
   display: block;
-
-  width: clamp(105px, 15vw, 190px);
-  max-width: none;
+  width: clamp(130px, 22vw, 250px);
   height: auto;
+  max-width: none;
 
-  padding-left: 18px;
-  box-sizing: content-box;
+  transform: translateX(-110%);
 
-  animation: slideRight 0.95s
+  animation: wordIn 1s
     cubic-bezier(0.76, 0, 0.24, 1)
-    0.7s both;
+    1s forwards;
 }
 
-/* Apparition du monogramme */
+/* KEYFRAMES */
 
-@keyframes symbolAppear {
+@keyframes symbolIn {
   from {
     opacity: 0;
-    transform: scale(0.88);
-    filter: blur(10px);
+    transform: scale(0.85);
+    filter: blur(8px);
   }
 
   to {
@@ -80,40 +111,40 @@
   }
 }
 
-/* Agrandissement du logo */
-
-@keyframes expand {
-  from {
-    width: 0;
-  }
-
+@keyframes bandExpand {
   to {
-    width: calc(clamp(105px, 15vw, 190px) + 18px);
+    width: 35px;
   }
 }
 
-/* BSN. glisse vers la droite */
-
-@keyframes slideRight {
-  from {
-    transform: translateX(-105%);
-    opacity: 0;
+@keyframes bandIn {
+  to {
+    transform: scaleY(1);
   }
+}
 
+@keyframes revealExpand {
+  to {
+    width: clamp(130px, 22vw, 250px);
+  }
+}
+
+@keyframes wordIn {
   to {
     transform: translateX(0);
-    opacity: 1;
   }
 }
 
-/* Disparition de l'écran d'introduction */
+@keyframes logoExit {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(6px);
+  }
+}
 
 @keyframes introExit {
-  0%, 75% {
-    opacity: 1;
-  }
-
-  100% {
+  to {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
