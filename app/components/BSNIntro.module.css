@@ -1,6 +1,6 @@
 
 .intro {
-  position: fixed !important;
+  position: fixed;
   inset: 0;
   z-index: 2147483647;
 
@@ -8,94 +8,86 @@
   align-items: center;
   justify-content: center;
 
-  width: 100%;
-  height: 100dvh;
-
   background: #080808;
   overflow: hidden;
+}
 
-  animation: introExit 0.7s ease 2.8s forwards;
+.ready {
+  animation: introExit 0.8s
+    cubic-bezier(0.76, 0, 0.24, 1)
+    2.8s both;
 }
 
 .logo {
+  --logo-height: clamp(45px, 11vw, 150px);
+  --word-height: calc(var(--logo-height) * 0.8);
+  --gap: clamp(10px, 2vw, 30px);
+
   display: flex;
   align-items: center;
   justify-content: center;
 
-  animation: logoExit 0.7s ease 2.8s forwards;
+  animation: logoExit 0.8s
+    cubic-bezier(0.76, 0, 0.24, 1)
+    2.8s both;
 }
 
 /* B */
 
 .symbol {
-  width: clamp(70px, 12vw, 140px);
+  display: block;
+  height: var(--logo-height);
+  width: auto;
+  max-width: none;
   flex-shrink: 0;
 
-  opacity: 0;
-
-  animation: symbolIn 0.8s
+  animation: symbolIn 0.85s
     cubic-bezier(0.16, 1, 0.3, 1)
-    0.2s forwards;
-}
-
-.symbol img {
-  display: block;
-  width: 100%;
-  height: auto;
+    0.15s both;
 }
 
 /* BARRE */
 
 .band {
-  width: 0;
-  flex-shrink: 0;
-  overflow: hidden;
-
-  animation: bandExpand 0.6s
-    cubic-bezier(0.76, 0, 0.24, 1)
-    0.6s forwards;
-}
-
-.band img {
   display: block;
-  width: 5px;
-  height: 75px;
-  object-fit: fill;
+  height: var(--logo-height);
+  width: auto;
   max-width: none;
-  margin: 0 15px;
+  flex-shrink: 0;
 
-  transform: scaleY(0);
+  margin-inline: var(--gap);
 
-  animation: bandIn 0.6s ease
-    0.6s forwards;
+  transform-origin: center;
+
+  animation: bandIn 0.65s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    0.65s both;
 }
 
-/* BSN. */
+/* BSN */
 
 .reveal {
   width: 0;
   overflow: hidden;
   flex-shrink: 0;
 
-  animation: revealExpand 1s
+  animation: revealWidth 1.1s
     cubic-bezier(0.76, 0, 0.24, 1)
-    1s forwards;
+    1s both;
 }
 
 .wordmark {
   display: block;
-  width: clamp(130px, 22vw, 250px);
-  height: auto;
+  height: var(--word-height);
+  width: auto;
   max-width: none;
 
-  transform: translateX(-110%);
-
-  animation: wordIn 1s
+  animation: wordSlide 1.1s
     cubic-bezier(0.76, 0, 0.24, 1)
-    1s forwards;
+    1s both;
 }
 
-/* KEYFRAMES */
+/* ANIMATIONS */
 
 @keyframes symbolIn {
   from {
@@ -111,43 +103,70 @@
   }
 }
 
-@keyframes bandExpand {
-  to {
-    width: 35px;
-  }
-}
-
 @keyframes bandIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
   to {
+    opacity: 1;
     transform: scaleY(1);
   }
 }
 
-@keyframes revealExpand {
+@keyframes revealWidth {
+  from {
+    width: 0;
+  }
+
   to {
-    width: clamp(130px, 22vw, 250px);
+    width: calc(
+      var(--word-height) * var(--word-ratio)
+    );
   }
 }
 
-@keyframes wordIn {
+@keyframes wordSlide {
+  from {
+    transform: translateX(-105%);
+  }
+
   to {
     transform: translateX(0);
   }
 }
 
 @keyframes logoExit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+
   to {
     opacity: 0;
-    transform: scale(1.06);
+    transform: scale(1.05);
     filter: blur(6px);
   }
 }
 
 @keyframes introExit {
+  from {
+    opacity: 1;
+  }
+
   to {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .logo {
+    --logo-height: clamp(35px, 10vw, 65px);
+    --gap: 12px;
   }
 }
 
