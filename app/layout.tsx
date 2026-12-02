@@ -1,7 +1,9 @@
+
 import type { Metadata } from 'next';
 import { Bodoni_Moda } from 'next/font/google';
 import './globals.css';
-import BSNIntro from '../components/BSNIntro';
+
+import BSNIntro from './components/BSNIntro';
 
 const bodoniModa = Bodoni_Moda({
   variable: '--font-bodoni-moda',
@@ -22,11 +24,8 @@ export default function Layout({
   return (
     <html lang="fr" data-scroll-behavior="smooth">
       <body className={bodoniModa.variable}>
-
         <BSNIntro />
-
         {children}
-
       </body>
     </html>
   );
