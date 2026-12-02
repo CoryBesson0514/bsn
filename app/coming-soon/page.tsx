@@ -1,13 +1,10 @@
 
 import Image from "next/image";
-import SiteHeader from "../components/SiteHeader";
 import styles from "./coming-soon.module.css";
 
 export default function ComingSoon() {
   return (
     <main className={styles.page}>
-      <SiteHeader />
-
       <section className={styles.content}>
         <Image
           src="/hero.jpg"
