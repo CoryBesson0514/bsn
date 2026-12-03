@@ -1,0 +1,761 @@
+
+import { auth } from "../../auth";
+import { redirect } from "next/navigation";
+import { getSiteSettings } from "../../lib/supabase";
+import { setWebsiteMode, logout } from "./actions";
+import Link from "next/link";
+import styles from "./admin.module.css";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const session = await auth();
+  const adminEmail = process.env.ADMIN_EMAIL;
+
+  // =========================================
+  // AUTHENTICATION
+  // =========================================
+
+  if (
+    !adminEmail ||
+    !session?.user?.email ||
+    session.user.email.trim().toLowerCase() !==
+      adminEmail.trim().toLowerCase()
+  ) {
+    redirect("/login");
+  }
+
+  // =========================================
+  // WEBSITE SETTINGS
+  // =========================================
+
+  const settings = await getSiteSettings().catch((error) => {
+    console.error("[BSN Admin] Database error:", error);
+    return null;
+  });
+
+  const maintenance = settings?.maintenance_mode ?? false;
+  const comingSoon = settings?.coming_soon_mode ?? false;
+
+  const isOnline = Boolean(
+    settings && !maintenance && !comingSoon
+  );
+
+  const websiteStatus = !settings
+    ? "Unavailable"
+    : maintenance
+      ? "Maintenance"
+      : comingSoon
+        ? "Coming Soon"
+        : "Online";
+
+  const lastUpdate = settings?.updated_at
+    ? new Intl.DateTimeFormat("fr-FR", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Europe/Paris",
+      }).format(new Date(settings.updated_at))
+    : "Unavailable";
+
+  // =========================================
+  // WEBSITE PAGES
+  // =========================================
+
+  const pages = [
+    {
+      number: "01",
+      name: "Homepage",
+      description: "Main website and creative identity.",
+      href: "/",
+    },
+    {
+      number: "02",
+      name: "Automotive",
+      description: "Automotive culture and photography.",
+      href: "/automotive",
+    },
+    {
+      number: "03",
+      name: "Motion",
+      description: "Audiovisual production and backstage.",
+      href: "/motion",
+    },
+    {
+      number: "04",
+      name: "Coming Soon",
+      description: "Pre-launch landing page.",
+      href: "/coming-soon",
+    },
+    {
+      number: "05",
+      name: "Maintenance",
+      description: "Temporary maintenance landing page.",
+      href: "/maintenance",
+    },
+  ];
+
+  // =========================================
+  // WEBSITE CONTROLS
+  // =========================================
+
+  const controls = [
+    {
+      id: "coming-soon",
+      icon: "◎",
+      title: "Coming Soon mode",
+      description:
+        "Restrict public access before the official launch.",
+      enabled: comingSoon,
+      href: "/coming-soon",
+      preview: "Preview Coming Soon",
+      enabledMessage:
+        "Visitors are redirected to the Coming Soon page. Administrator access remains available.",
+      disabledMessage:
+        "The Coming Soon restriction is currently disabled.",
+    },
+    {
+      id: "maintenance",
+      icon: "⚙",
+      title: "Maintenance mode",
+      description:
+        "Temporarily suspend public access during updates.",
+      enabled: maintenance,
+      href: "/maintenance",
+      preview: "Preview Maintenance",
+      enabledMessage:
+        "Visitors are redirected to the Maintenance page. Administrator access remains available.",
+      disabledMessage:
+        "The maintenance restriction is currently disabled.",
+    },
+  ] as const;
+
+  // =========================================
+  // DASHBOARD
+  // =========================================
+
+  return (
+    <main className={styles.dashboard}>
+
+      {/* =====================================
+          SIDEBAR
+      ===================================== */}
+
+      <aside className={styles.sidebar}>
+
+        <div className={styles.brand}>
+          <img
+            className={styles.logo}
+            src="/hero.jpg"
+            alt="BSN."
+          />
+
+          <span className={styles.brandSubtitle}>
+            CONTROL CENTER
+          </span>
+        </div>
+
+        <nav className={styles.navigation}>
+
+          <span className={styles.navLabel}>
+            WORKSPACE
+          </span>
+
+          <a
+            href="#overview"
+            className={styles.active}
+          >
+            <span>▦</span>
+            Overview
+          </a>
+
+          <a href="#website">
+            <span>◎</span>
+            Website control
+          </a>
+
+          <a href="#pages">
+            <span>▤</span>
+            Website pages
+          </a>
+
+          <a href="#system">
+            <span>⚙</span>
+            System information
+          </a>
+
+          <span className={styles.navLabel}>
+            EXTERNAL
+          </span>
+
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>↗</span>
+            View website
+          </Link>
+
+          <a
+            href="https://vercel.com/dashboard"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>△</span>
+            Vercel
+          </a>
+
+          <a
+            href="https://supabase.com/dashboard"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>◇</span>
+            Supabase
+          </a>
+
+          <a
+            href="https://github.com/CoryBesson0514/bsn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>↗</span>
+            Repository
+          </a>
+
+        </nav>
+
+        <div className={styles.sidebarBottom}>
+
+          <div className={styles.account}>
+            <span className={styles.accountDot} />
+
+            <div>
+              <strong>Administrator</strong>
+              <small>Authenticated session</small>
+            </div>
+          </div>
+
+          <form action={logout}>
+            <button
+              type="submit"
+              className={styles.logout}
+            >
+              Sign out
+              <span>↗</span>
+            </button>
+          </form>
+
+        </div>
+
+      </aside>
+
+      {/* =====================================
+          MAIN CONTENT
+      ===================================== */}
+
+      <div className={styles.main}>
+
+        <header className={styles.topbar}>
+
+          <span>Workspace / Administration</span>
+
+          <div className={styles.privateBadge}>
+            <span />
+            Private access
+          </div>
+
+        </header>
+
+        <div className={styles.content}>
+
+          {/* =================================
+              OVERVIEW
+          ================================= */}
+
+          <section
+            id="overview"
+            className={styles.hero}
+          >
+
+            <div className={styles.eyebrow}>
+              BSN — INDEPENDENT CREATIVE STUDIO
+            </div>
+
+            <h1>Overview.</h1>
+
+            <p>
+              Manage your website, control public access
+              and monitor your creative workspace.
+            </p>
+
+          </section>
+
+          {/* =================================
+              DATABASE ERROR
+          ================================= */}
+
+          {!settings && (
+            <div
+              className={styles.error}
+              role="alert"
+            >
+              Database connection unavailable.
+              Check your Supabase configuration.
+              Website controls are temporarily disabled.
+            </div>
+          )}
+
+          {/* =================================
+              STATISTICS
+          ================================= */}
+
+          <div className={styles.stats}>
+
+            {/* WEBSITE STATUS */}
+
+            <article className={styles.stat}>
+
+              <span>01 / WEBSITE STATUS</span>
+
+              <strong
+                className={
+                  isOnline
+                    ? styles.greenText
+                    : styles.orangeText
+                }
+              >
+                {websiteStatus}
+              </strong>
+
+              <small>
+                {!settings
+                  ? "Unable to verify website status"
+                  : isOnline
+                    ? "Website publicly accessible"
+                    : "Public access restricted"}
+              </small>
+
+            </article>
+
+            {/* DATABASE */}
+
+            <article className={styles.stat}>
+
+              <span>02 / DATABASE</span>
+
+              <strong
+                className={
+                  settings
+                    ? styles.greenText
+                    : styles.orangeText
+                }
+              >
+                {settings
+                  ? "Connected"
+                  : "Unavailable"}
+              </strong>
+
+              <small>Supabase infrastructure</small>
+
+            </article>
+
+            {/* SESSION */}
+
+            <article className={styles.stat}>
+
+              <span>03 / SESSION</span>
+
+              <strong className={styles.greenText}>
+                Authenticated
+              </strong>
+
+              <small>Administrator access</small>
+
+            </article>
+
+            {/* ENVIRONMENT */}
+
+            <article className={styles.stat}>
+
+              <span>04 / ENVIRONMENT</span>
+
+              <strong>BSN Studio</strong>
+
+              <small>
+                {process.env.NODE_ENV === "production"
+                  ? "Production build"
+                  : "Development environment"}
+              </small>
+
+            </article>
+
+          </div>
+
+          {/* =================================
+              WEBSITE CONTROL
+          ================================= */}
+
+          <section
+            id="website"
+            className={styles.section}
+          >
+
+            <div className={styles.sectionHeading}>
+
+              <div>
+                <span>01 — MANAGEMENT</span>
+                <h2>Website control.</h2>
+              </div>
+
+              <small>
+                {settings
+                  ? `Current status: ${websiteStatus}`
+                  : "Connection unavailable"}
+              </small>
+
+            </div>
+
+            <div className={styles.controlsGrid}>
+
+              {controls.map((control) => (
+
+                <article
+                  key={control.id}
+                  className={styles.controlCard}
+                >
+
+                  <div className={styles.controlTop}>
+
+                    <div className={styles.controlIcon}>
+                      {control.icon}
+                    </div>
+
+                    <div className={styles.controlInfo}>
+
+                      <h3>{control.title}</h3>
+
+                      <p>{control.description}</p>
+
+                    </div>
+
+                    <form action={setWebsiteMode}>
+
+                      <input
+                        type="hidden"
+                        name="mode"
+                        value={
+                          control.enabled
+                            ? "online"
+                            : control.id
+                        }
+                      />
+
+                      <button
+                        type="submit"
+                        role="switch"
+                        aria-checked={control.enabled}
+                        aria-label={control.title}
+                        disabled={!settings}
+                        className={`${styles.switch} ${
+                          control.enabled
+                            ? styles.switchOn
+                            : ""
+                        }`}
+                      >
+                        <span />
+                      </button>
+
+                    </form>
+
+                  </div>
+
+                  <div className={styles.controlStatus}>
+
+                    <span
+                      className={
+                        !settings || control.enabled
+                          ? styles.orangeText
+                          : styles.greenText
+                      }
+                    >
+                      ● {!settings
+                        ? "UNAVAILABLE"
+                        : control.enabled
+                          ? "ENABLED"
+                          : "DISABLED"}
+                    </span>
+
+                    <span>
+                      Changes apply without redeployment.
+                    </span>
+
+                  </div>
+
+                  <div className={styles.notice}>
+
+                    {!settings
+                      ? "Unable to retrieve website settings."
+                      : control.enabled
+                        ? control.enabledMessage
+                        : control.disabledMessage}
+
+                  </div>
+
+                  <div className={styles.controlFooter}>
+
+                    <span>
+                      Last update: {lastUpdate}
+                    </span>
+
+                    <Link
+                      href={control.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {control.preview} ↗
+                    </Link>
+
+                  </div>
+
+                </article>
+
+              ))}
+
+            </div>
+
+            {/* WEBSITE ACCESS INFORMATION */}
+
+            <div className={styles.notice}>
+
+              {!settings ? (
+                <>
+                  <strong>Website status unavailable.</strong>
+                  {" "}
+                  Public access defaults to maintenance
+                  until the database connection is restored.
+                </>
+              ) : isOnline ? (
+                <>
+                  <strong>Website is online.</strong>
+                  {" "}
+                  All public pages are accessible to visitors.
+                </>
+              ) : (
+                <>
+                  <strong>Public access restricted.</strong>
+                  {" "}
+                  Visitors currently see the{" "}
+                  {maintenance
+                    ? "Maintenance"
+                    : "Coming Soon"}{" "}
+                  page. Your administrator session retains
+                  full website access.
+                </>
+              )}
+
+            </div>
+
+          </section>
+
+          {/* =================================
+              WEBSITE PAGES
+          ================================= */}
+
+          <section
+            id="pages"
+            className={styles.section}
+          >
+
+            <div className={styles.sectionHeading}>
+
+              <div>
+                <span>02 — NAVIGATION</span>
+                <h2>Website pages.</h2>
+              </div>
+
+              <small>
+                {pages.length} shortcuts
+              </small>
+
+            </div>
+
+            <div className={styles.pageList}>
+
+              {pages.map((page) => (
+
+                <Link
+                  key={page.href}
+                  href={page.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.pageRow}
+                >
+
+                  <span className={styles.pageNumber}>
+                    {page.number}
+                  </span>
+
+                  <div className={styles.pageInfo}>
+
+                    <strong>{page.name}</strong>
+
+                    <small>{page.description}</small>
+
+                  </div>
+
+                  <code>{page.href}</code>
+
+                  <span className={styles.pageArrow}>
+                    ↗
+                  </span>
+
+                </Link>
+
+              ))}
+
+            </div>
+
+          </section>
+
+          {/* =================================
+              SYSTEM INFORMATION
+          ================================= */}
+
+          <section
+            id="system"
+            className={styles.section}
+          >
+
+            <div className={styles.sectionHeading}>
+
+              <div>
+                <span>03 — INFRASTRUCTURE</span>
+                <h2>System information.</h2>
+              </div>
+
+            </div>
+
+            <div className={styles.system}>
+
+              <div>
+                <span>Framework</span>
+                <strong>Next.js / App Router</strong>
+              </div>
+
+              <div>
+                <span>Hosting platform</span>
+                <strong>Vercel</strong>
+              </div>
+
+              <div>
+                <span>Database provider</span>
+                <strong>Supabase</strong>
+              </div>
+
+              <div>
+                <span>Database status</span>
+
+                <strong
+                  className={
+                    settings
+                      ? styles.greenText
+                      : styles.orangeText
+                  }
+                >
+                  {settings
+                    ? "Connected"
+                    : "Unavailable"}
+                </strong>
+
+              </div>
+
+              <div>
+                <span>Authentication</span>
+                <strong>Auth.js</strong>
+              </div>
+
+              <div>
+                <span>Current account</span>
+                <strong>{session.user.email}</strong>
+              </div>
+
+              <div>
+                <span>Account permissions</span>
+                <strong>Administrator</strong>
+              </div>
+
+              <div>
+                <span>Website status</span>
+
+                <strong
+                  className={
+                    isOnline
+                      ? styles.greenText
+                      : styles.orangeText
+                  }
+                >
+                  {websiteStatus}
+                </strong>
+
+              </div>
+
+              <div>
+                <span>Coming Soon mode</span>
+
+                <strong>
+                  {!settings
+                    ? "Unavailable"
+                    : comingSoon
+                      ? "Enabled"
+                      : "Disabled"}
+                </strong>
+
+              </div>
+
+              <div>
+                <span>Maintenance mode</span>
+
+                <strong>
+                  {!settings
+                    ? "Unavailable"
+                    : maintenance
+                      ? "Enabled"
+                      : "Disabled"}
+                </strong>
+
+              </div>
+
+              <div>
+                <span>Last settings update</span>
+                <strong>{lastUpdate}</strong>
+              </div>
+
+            </div>
+
+          </section>
+
+          {/* =================================
+              FOOTER
+          ================================= */}
+
+          <footer className={styles.footer}>
+
+            <span>
+              © {new Date().getFullYear()} BSN.
+              — All rights reserved.
+            </span>
+
+            <span>
+              PRIVATE CONTROL CENTER / V.02
+            </span>
+
+          </footer>
+
+        </div>
+
+      </div>
+
+    </main>
+  );
+}

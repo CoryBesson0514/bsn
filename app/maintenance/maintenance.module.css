@@ -1,0 +1,149 @@
+
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #080808;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  font-family: Arial, Helvetica, sans-serif;
+  scrollbar-width: none;
+}
+
+.content {
+  width: 85%;
+  max-width: 1000px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #888;
+  font-size: 9px;
+  letter-spacing: 3px;
+  margin-bottom: 45px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d7ad75;
+  animation: pulse 2s infinite;
+}
+
+.logo {
+  width: 100%;
+  height: auto;
+}
+
+.line {
+  width: 100%;
+  height: 1px;
+  background: #fff;
+  margin: 15px 0 30px;
+}
+
+.content h1 {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+.content p {
+  margin-top: 20px;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.loader {
+  position: relative;
+  width: 100px;
+  height: 2px;
+  margin-top: 35px;
+  background: #222;
+  overflow: hidden;
+}
+
+.loader span {
+  position: absolute;
+  width: 35%;
+  height: 100%;
+  background: #eee;
+  animation: loading 2s ease-in-out infinite;
+}
+
+.login {
+  position: fixed;
+  right: 35px;
+  bottom: 30px;
+  z-index: 10;
+  padding: 10px 15px;
+  border: 1px solid #252525;
+  background: #080808;
+  color: #777;
+  text-decoration: none;
+  font-size: 10px;
+  letter-spacing: 1px;
+  transition: .25s ease;
+}
+
+.login:hover {
+  color: #fff;
+  border-color: #777;
+}
+
+.footer {
+  width: 100%;
+  padding: 60px 20px;
+  box-sizing: border-box;
+  border-top: 1px solid #222;
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+}
+
+@keyframes loading {
+  from { left: -35%; }
+  to { left: 100%; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .loader span {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    width: 88%;
+  }
+
+  .content h1 {
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+
+  .login {
+    right: 20px;
+    bottom: 20px;
+  }
+}
