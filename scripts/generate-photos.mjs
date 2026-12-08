@@ -19,7 +19,7 @@ const OUTPUT = path.join(
 );
 
 const SUPPORTED_FORMATS =
-  /\.(jpg|jpeg|png|webp|avif|arw)$/i;
+  /\.(jpg|jpeg|png|webp|avif)$/i;
 
 const IGNORED_FOLDERS = [
   "converted",
@@ -33,13 +33,6 @@ const IGNORED_FOLDERS = [
 // =========================================
 
 function createPhotoUrl(folder, filename) {
-  if (/\.arw$/i.test(filename)) {
-    return (
-      `/api/raw?folder=${encodeURIComponent(folder)}` +
-      `&file=${encodeURIComponent(filename)}&v=7`
-    );
-  }
-
   const encodedFolder = folder
     .split("/")
     .filter(Boolean)

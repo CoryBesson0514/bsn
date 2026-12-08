@@ -6,3 +6,7 @@ node_modules
 *.[Aa][Rr][Ww]_
 .vercel
 .env*
+# BSN RAW ORIGINALS
+*.ARW
+*.arw
+.bsn-cache/

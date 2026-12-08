@@ -1,0 +1,13 @@
+.git/
+.next/
+node_modules/
+.bsn-cache/
+.vercel/
+*.log
+
+.env
+.env.*
+!.env.example
+
+**/*.ARW
+**/*.arw
