@@ -26,11 +26,11 @@ export default async function AdminPage() {
     redirect("/login");
   }
 
-  // =========================================
-  // DATABASE SETTINGS
-  // =========================================
+// =========================================
+// DATABASE SETTINGS
+// =========================================
 
-  let popupError = "";
+let popupError = "";
 
 const [settings, popupSettings] = await Promise.all([
   getSiteSettings().catch((error) => {
@@ -49,24 +49,14 @@ const [settings, popupSettings] = await Promise.all([
     return null;
   }),
 ]);
-    getSiteSettings().catch((error) => {
-      console.error("[BSN Admin] Database error:", error);
-      return null;
-    }),
 
-    getPopupSettings().catch((error) => {
-      console.error("[BSN Popup] Database error:", error);
-      return null;
-    }),
-  ]);
+const maintenance = settings?.maintenance_mode ?? false;
+const comingSoon = settings?.coming_soon_mode ?? false;
+const popupEnabled = popupSettings?.enabled ?? false;
 
-  const maintenance = settings?.maintenance_mode ?? false;
-  const comingSoon = settings?.coming_soon_mode ?? false;
-  const popupEnabled = popupSettings?.enabled ?? false;
-
-  const isOnline = Boolean(
-    settings && !maintenance && !comingSoon
-  );
+const isOnline = Boolean(
+  settings && !maintenance && !comingSoon
+);
 
   const websiteStatus = !settings
     ? "Unavailable"
