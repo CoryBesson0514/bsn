@@ -12,7 +12,7 @@ import styles from './home.module.css';
 ========================================= */
 
 const socialLinks = {
-  instagram: 'https://www.instagram.com/bsn.visualstudio/',
+  instagram: 'https://www.instagram.com/bsn.visuals/',
   tiktok: 'https://www.tiktok.com/@VOTRE_PSEUDO',
 };
 
