@@ -201,6 +201,7 @@ export default function WebsitePopup({
               href={preview ? undefined : link}
               style={{
                 backgroundColor: settings.accent_color,
+                color: settings.button_text_color,
               }}
               onClick={(event) => {
                 if (preview) event.preventDefault();

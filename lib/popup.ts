@@ -10,9 +10,12 @@ export type PopupSettings = {
   image_url: string;
   button_text: string;
   button_url: string;
+
   background_color: string;
   text_color: string;
   accent_color: string;
+  button_text_color: string;
+
   position: "center" | "right" | "left";
   frequency: "always" | "session" | "once";
   animation: "fade" | "scale" | "slide";
@@ -29,15 +32,21 @@ export const defaultPopup: PopupSettings = {
   eyebrow: "BSN — NEWS",
   title: "Something new.",
   message: "Discover the world of BSN Visual Studio.",
+
   image_url: "",
+
   button_text: "Discover BSN",
   button_url: "/automotive",
+
   background_color: "#101010",
   text_color: "#ffffff",
   accent_color: "#ffffff",
+  button_text_color: "#080808",
+
   position: "center",
   frequency: "session",
   animation: "scale",
+
   delay: 2,
   updated_at: "",
 };
@@ -86,6 +95,10 @@ export function normalizePopup(
 ): PopupSettings {
   const data = value ?? {};
 
+  // =========================================
+  // TEXT VALIDATION
+  // =========================================
+
   function text(
     input: unknown,
     fallback: string,
@@ -95,6 +108,10 @@ export function normalizePopup(
       ? input.slice(0, maxLength)
       : fallback;
   }
+
+  // =========================================
+  // COLOR VALIDATION
+  // =========================================
 
   function color(
     input: unknown,
@@ -109,6 +126,10 @@ export function normalizePopup(
   const delay = Number(
     data.delay ?? defaultPopup.delay
   );
+
+  // =========================================
+  // NORMALIZED SETTINGS
+  // =========================================
 
   return {
     enabled: data.enabled === true,
@@ -143,6 +164,10 @@ export function normalizePopup(
       data.button_url ?? defaultPopup.button_url
     ),
 
+    // =========================================
+    // APPEARANCE
+    // =========================================
+
     background_color: color(
       data.background_color,
       defaultPopup.background_color
@@ -158,11 +183,24 @@ export function normalizePopup(
       defaultPopup.accent_color
     ),
 
+    button_text_color: color(
+      data.button_text_color,
+      defaultPopup.button_text_color
+    ),
+
+    // =========================================
+    // DISPLAY POSITION
+    // =========================================
+
     position:
       data.position === "right" ||
       data.position === "left"
         ? data.position
         : "center",
+
+    // =========================================
+    // DISPLAY FREQUENCY
+    // =========================================
 
     frequency:
       data.frequency === "always" ||
@@ -170,11 +208,19 @@ export function normalizePopup(
         ? data.frequency
         : "session",
 
+    // =========================================
+    // ANIMATION
+    // =========================================
+
     animation:
       data.animation === "fade" ||
       data.animation === "slide"
         ? data.animation
         : "scale",
+
+    // =========================================
+    // DISPLAY DELAY
+    // =========================================
 
     delay: Number.isFinite(delay)
       ? Math.min(60, Math.max(0, Math.round(delay)))
