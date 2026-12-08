@@ -51,7 +51,7 @@ export async function getSiteSettings() {
   const supabase = getSupabase();
 
   const { data, error } = await supabase
-    .from("site_config")
+    .from("site_settings")
     .select(
       "coming_soon_mode, maintenance_mode, updated_at"
     )
@@ -79,7 +79,7 @@ export async function updateWebsiteMode(
   const supabase = getSupabase();
 
   const { error } = await supabase
-    .from("site_config")
+    .from("site_settings")
     .update({
       coming_soon_mode: mode === "coming-soon",
       maintenance_mode: mode === "maintenance",
