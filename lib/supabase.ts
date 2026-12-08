@@ -12,6 +12,15 @@ export function getSupabase() {
 
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+  console.log("[BSN DEBUG]", {
+  supabaseUrl: url,
+  hasServiceKey: Boolean(key),
+  keyLength: key?.length,
+  keyType: key?.startsWith("sb_secret_")
+    ? "Secret key"
+    : "Legacy key",
+});
+
   if (!url || !key) {
     throw new Error(
       "[BSN Supabase] Configuration missing."
