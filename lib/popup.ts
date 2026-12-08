@@ -1,3 +1,7 @@
+// =========================================
+// BSN POPUP — TYPES
+// =========================================
+
 export type PopupSettings = {
   enabled: boolean;
   eyebrow: string;
@@ -15,6 +19,10 @@ export type PopupSettings = {
   delay: number;
   updated_at: string;
 };
+
+// =========================================
+// DEFAULT SETTINGS
+// =========================================
 
 export const defaultPopup: PopupSettings = {
   enabled: false,
@@ -34,65 +42,148 @@ export const defaultPopup: PopupSettings = {
   updated_at: "",
 };
 
-export function safeUrl(value: string) {
+// =========================================
+// URL VALIDATION
+// =========================================
+
+export function safeUrl(value: unknown): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  const url = value.trim();
+
+  if (!url || /[\u0000-\u001f\u007f\\]/.test(url)) {
+    return "";
+  }
+
   if (
-    value.startsWith("/") &&
-    !value.startsWith("//") &&
-    !value.includes("\\")
+    url.startsWith("/") &&
+    !url.startsWith("//")
   ) {
-    return value;
+    return url;
   }
 
   try {
-    const url = new URL(value);
+    const parsed = new URL(url);
 
-    if (url.protocol === "https:") {
-      return url.href;
+    if (parsed.protocol === "https:") {
+      return parsed.href;
     }
-  } catch {}
+  } catch {
+    return "";
+  }
 
   return "";
 }
 
+// =========================================
+// SETTINGS NORMALIZATION
+// =========================================
+
 export function normalizePopup(
-  value: Partial<PopupSettings>
+  value: Partial<PopupSettings> | null | undefined
 ): PopupSettings {
-  const color = (v: unknown, fallback: string) =>
-    typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)
-      ? v
+  const data = value ?? {};
+
+  function text(
+    input: unknown,
+    fallback: string,
+    maxLength: number
+  ): string {
+    return typeof input === "string"
+      ? input.slice(0, maxLength)
       : fallback;
+  }
 
-  const text = (v: unknown, max: number) =>
-    typeof v === "string" ? v.slice(0, max) : "";
+  function color(
+    input: unknown,
+    fallback: string
+  ): string {
+    return typeof input === "string" &&
+      /^#[0-9a-f]{6}$/i.test(input)
+      ? input
+      : fallback;
+  }
 
-  const delay = Number(value.delay);
+  const delay = Number(
+    data.delay ?? defaultPopup.delay
+  );
 
   return {
-    enabled: value.enabled === true,
-    eyebrow: text(value.eyebrow, 100),
-    title: text(value.title, 150),
-    message: text(value.message, 2000),
-    image_url: safeUrl(text(value.image_url, 2000)),
-    button_text: text(value.button_text, 80),
-    button_url: safeUrl(text(value.button_url, 2000)),
-    background_color: color(value.background_color, "#101010"),
-    text_color: color(value.text_color, "#ffffff"),
-    accent_color: color(value.accent_color, "#ffffff"),
+    enabled: data.enabled === true,
+
+    eyebrow: text(
+      data.eyebrow,
+      defaultPopup.eyebrow,
+      100
+    ),
+
+    title: text(
+      data.title,
+      defaultPopup.title,
+      150
+    ),
+
+    message: text(
+      data.message,
+      defaultPopup.message,
+      2000
+    ),
+
+    image_url: safeUrl(data.image_url),
+
+    button_text: text(
+      data.button_text,
+      defaultPopup.button_text,
+      80
+    ),
+
+    button_url: safeUrl(
+      data.button_url ?? defaultPopup.button_url
+    ),
+
+    background_color: color(
+      data.background_color,
+      defaultPopup.background_color
+    ),
+
+    text_color: color(
+      data.text_color,
+      defaultPopup.text_color
+    ),
+
+    accent_color: color(
+      data.accent_color,
+      defaultPopup.accent_color
+    ),
+
     position:
-      value.position === "right" || value.position === "left"
-        ? value.position
+      data.position === "right" ||
+      data.position === "left"
+        ? data.position
         : "center",
+
     frequency:
-      value.frequency === "always" || value.frequency === "once"
-        ? value.frequency
+      data.frequency === "always" ||
+      data.frequency === "once"
+        ? data.frequency
         : "session",
+
     animation:
-      value.animation === "fade" || value.animation === "slide"
-        ? value.animation
+      data.animation === "fade" ||
+      data.animation === "slide"
+        ? data.animation
         : "scale",
+
     delay: Number.isFinite(delay)
       ? Math.min(60, Math.max(0, Math.round(delay)))
-      : 2,
-    updated_at: text(value.updated_at, 100),
+      : defaultPopup.delay,
+
+    updated_at: text(
+      data.updated_at,
+      "",
+      100
+    ),
   };
 }
