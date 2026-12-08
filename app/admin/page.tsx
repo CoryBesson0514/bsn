@@ -30,7 +30,25 @@ export default async function AdminPage() {
   // DATABASE SETTINGS
   // =========================================
 
-  const [settings, popupSettings] = await Promise.all([
+  let popupError = "";
+
+const [settings, popupSettings] = await Promise.all([
+  getSiteSettings().catch((error) => {
+    console.error("[BSN Admin] Database error:", error);
+    return null;
+  }),
+
+  getPopupSettings().catch((error) => {
+    console.error("[BSN Popup] Database error:", error);
+
+    popupError =
+      error instanceof Error
+        ? error.message
+        : JSON.stringify(error);
+
+    return null;
+  }),
+]);
     getSiteSettings().catch((error) => {
       console.error("[BSN Admin] Database error:", error);
       return null;
@@ -700,11 +718,13 @@ export default async function AdminPage() {
                 role="alert"
               >
 
-                Unable to retrieve popup settings.
-                Check your Supabase configuration and
-                verify that the website_popup table exists.
+                <strong>Popup Manager — Database error</strong>
 
-              </div>
+                <p>
+                  {popupError || "Unknown database error."}
+                </p>
+
+                 </div>
 
             )}
 
