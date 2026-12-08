@@ -2,14 +2,20 @@ import { auth } from "../../auth";
 import { redirect } from "next/navigation";
 import { getSiteSettings } from "../../lib/supabase";
 import { getPopupSettings } from "../../lib/popup-db";
-import { setWebsiteMode, logout } from "./actions";
 import { getAnalytics } from "../../lib/analytics";
+import { setWebsiteMode, logout } from "./actions";
+
 import AnalyticsDashboard from "./AnalyticsDashboard";
 import PopupManager from "./PopupManager";
+
 import Link from "next/link";
 import styles from "./admin.module.css";
 
 export const dynamic = "force-dynamic";
+
+// =========================================
+// BSN — CONTROL CENTER V.03
+// =========================================
 
 export default async function AdminPage() {
   const session = await auth();
@@ -28,42 +34,52 @@ export default async function AdminPage() {
     redirect("/login");
   }
 
-// =========================================
-// DATABASE SETTINGS
-// =========================================
+  // =========================================
+  // DATABASE SETTINGS
+  // =========================================
 
-let popupError = "";
+  let popupError = "";
 
-const [settings, popupSettings] = await Promise.all([
-  getSiteSettings().catch((error) => {
-    console.error("[BSN Admin] Database error:", error);
-    return null;
-  }),
+  const [settings, popupSettings, analytics] =
+    await Promise.all([
+      getSiteSettings().catch((error) => {
+        console.error("[BSN Admin] Database error:", error);
+        return null;
+      }),
 
-  getPopupSettings().catch((error) => {
-    console.error("[BSN Popup] Database error:", error);
+      getPopupSettings().catch((error) => {
+        console.error("[BSN Popup] Database error:", error);
 
-    popupError =
-      error instanceof Error
-        ? error.message
-        : JSON.stringify(error);
+        popupError =
+          error instanceof Error
+            ? error.message
+            : JSON.stringify(error);
 
-    return null;
-  }),
-]);
+        return null;
+      }),
 
-const analytics = await getAnalytics().catch((error) => {
-  console.error("[BSN Admin Analytics]", error);
-  return null;
-});
+      getAnalytics().catch((error) => {
+        console.error("[BSN Admin Analytics]", error);
+        return null;
+      }),
+    ]);
 
-const maintenance = settings?.maintenance_mode ?? false;
-const comingSoon = settings?.coming_soon_mode ?? false;
-const popupEnabled = popupSettings?.enabled ?? false;
+  // =========================================
+  // WEBSITE STATUS
+  // =========================================
 
-const isOnline = Boolean(
-  settings && !maintenance && !comingSoon
-);
+  const maintenance =
+    settings?.maintenance_mode ?? false;
+
+  const comingSoon =
+    settings?.coming_soon_mode ?? false;
+
+  const popupEnabled =
+    popupSettings?.enabled ?? false;
+
+  const isOnline = Boolean(
+    settings && !maintenance && !comingSoon
+  );
 
   const websiteStatus = !settings
     ? "Unavailable"
@@ -79,6 +95,10 @@ const isOnline = Boolean(
       ? "Enabled"
       : "Disabled";
 
+  // =========================================
+  // DATE FORMATTING
+  // =========================================
+
   const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -90,7 +110,9 @@ const isOnline = Boolean(
     : "Unavailable";
 
   const popupLastUpdate = popupSettings?.updated_at
-    ? dateFormatter.format(new Date(popupSettings.updated_at))
+    ? dateFormatter.format(
+        new Date(popupSettings.updated_at)
+      )
     : "Unavailable";
 
   // =========================================
@@ -130,47 +152,6 @@ const isOnline = Boolean(
     },
   ];
 
-  {/* =================================
-    BSN ANALYTICS
-================================= */}
-
-<section
-  id="analytics"
-  className={styles.section}
->
-  <div className={styles.sectionHeading}>
-
-    <div>
-      <span>05 — ANALYTICS</span>
-      <h2>Website traffic.</h2>
-    </div>
-
-    <small
-      className={
-        analytics
-          ? styles.greenText
-          : styles.orangeText
-      }
-    >
-      ● {analytics
-        ? "Analytics connected"
-        : "Unavailable"}
-    </small>
-
-  </div>
-
-  {analytics ? (
-    <AnalyticsDashboard data={analytics} />
-  ) : (
-    <div className={styles.error}>
-      <strong>Analytics — Database error</strong>
-      <p>
-        Unable to retrieve website statistics.
-      </p>
-    </div>
-  )}
-</section>
-
   // =========================================
   // WEBSITE CONTROLS
   // =========================================
@@ -182,25 +163,34 @@ const isOnline = Boolean(
       title: "Coming Soon mode",
       description:
         "Restrict public access before the official launch.",
+
       enabled: comingSoon,
+
       href: "/coming-soon",
       preview: "Preview Coming Soon",
+
       enabledMessage:
         "Visitors are redirected to the Coming Soon page. Administrator access remains available.",
+
       disabledMessage:
         "The Coming Soon restriction is currently disabled.",
     },
+
     {
       id: "maintenance",
       icon: "⚙",
       title: "Maintenance mode",
       description:
         "Temporarily suspend public access during updates.",
+
       enabled: maintenance,
+
       href: "/maintenance",
       preview: "Preview Maintenance",
+
       enabledMessage:
         "Visitors are redirected to the Maintenance page. Administrator access remains available.",
+
       disabledMessage:
         "The maintenance restriction is currently disabled.",
     },
@@ -219,6 +209,8 @@ const isOnline = Boolean(
 
       <aside className={styles.sidebar}>
 
+        {/* BRAND */}
+
         <div className={styles.brand}>
 
           <img
@@ -233,6 +225,10 @@ const isOnline = Boolean(
 
         </div>
 
+        {/* =====================================
+            NAVIGATION
+        ===================================== */}
+
         <nav className={styles.navigation}>
 
           <span className={styles.navLabel}>
@@ -245,6 +241,11 @@ const isOnline = Boolean(
           >
             <span>▦</span>
             Overview
+          </a>
+
+          <a href="#analytics">
+            <span>↗</span>
+            Analytics
           </a>
 
           <a href="#website">
@@ -266,6 +267,8 @@ const isOnline = Boolean(
             <span>⚙</span>
             System information
           </a>
+
+          {/* EXTERNAL LINKS */}
 
           <span className={styles.navLabel}>
             EXTERNAL
@@ -309,7 +312,9 @@ const isOnline = Boolean(
 
         </nav>
 
-        {/* SIDEBAR ACCOUNT */}
+        {/* =====================================
+            SIDEBAR ACCOUNT
+        ===================================== */}
 
         <div className={styles.sidebarBottom}>
 
@@ -319,7 +324,10 @@ const isOnline = Boolean(
 
             <div>
               <strong>Administrator</strong>
-              <small>Authenticated session</small>
+
+              <small>
+                Authenticated session
+              </small>
             </div>
 
           </div>
@@ -346,9 +354,13 @@ const isOnline = Boolean(
 
       <div className={styles.main}>
 
+        {/* TOPBAR */}
+
         <header className={styles.topbar}>
 
-          <span>Workspace / Administration</span>
+          <span>
+            Workspace / Administration
+          </span>
 
           <div className={styles.privateBadge}>
             <span />
@@ -382,11 +394,6 @@ const isOnline = Boolean(
 
           </section>
 
-          <a href="#analytics">
-          <span>↗</span>
-           Analytics
-          </a>
-
           {/* =================================
               DATABASE ERROR
           ================================= */}
@@ -403,7 +410,7 @@ const isOnline = Boolean(
           )}
 
           {/* =================================
-              STATISTICS
+              OVERVIEW STATISTICS
           ================================= */}
 
           <div className={styles.stats}>
@@ -412,7 +419,9 @@ const isOnline = Boolean(
 
             <article className={styles.stat}>
 
-              <span>01 / WEBSITE STATUS</span>
+              <span>
+                01 / WEBSITE STATUS
+              </span>
 
               <strong
                 className={
@@ -434,11 +443,13 @@ const isOnline = Boolean(
 
             </article>
 
-            {/* DATABASE */}
+            {/* DATABASE STATUS */}
 
             <article className={styles.stat}>
 
-              <span>02 / DATABASE</span>
+              <span>
+                02 / DATABASE
+              </span>
 
               <strong
                 className={
@@ -454,21 +465,27 @@ const isOnline = Boolean(
                     : "Unavailable"}
               </strong>
 
-              <small>Supabase infrastructure</small>
+              <small>
+                Supabase infrastructure
+              </small>
 
             </article>
 
-            {/* SESSION */}
+            {/* SESSION STATUS */}
 
             <article className={styles.stat}>
 
-              <span>03 / SESSION</span>
+              <span>
+                03 / SESSION
+              </span>
 
               <strong className={styles.greenText}>
                 Authenticated
               </strong>
 
-              <small>Administrator access</small>
+              <small>
+                Administrator access
+              </small>
 
             </article>
 
@@ -476,9 +493,13 @@ const isOnline = Boolean(
 
             <article className={styles.stat}>
 
-              <span>04 / ENVIRONMENT</span>
+              <span>
+                04 / ENVIRONMENT
+              </span>
 
-              <strong>BSN Studio</strong>
+              <strong>
+                BSN Studio
+              </strong>
 
               <small>
                 {process.env.NODE_ENV === "production"
@@ -489,6 +510,70 @@ const isOnline = Boolean(
             </article>
 
           </div>
+
+          {/* =================================
+              BSN ANALYTICS
+          ================================= */}
+
+          <section
+            id="analytics"
+            className={styles.section}
+          >
+
+            <div className={styles.sectionHeading}>
+
+              <div>
+
+                <span>
+                  01 — ANALYTICS
+                </span>
+
+                <h2>
+                  Website traffic.
+                </h2>
+
+              </div>
+
+              <small
+                className={
+                  analytics
+                    ? styles.greenText
+                    : styles.orangeText
+                }
+              >
+                ● {analytics
+                  ? "Analytics connected"
+                  : "Unavailable"}
+              </small>
+
+            </div>
+
+            {analytics ? (
+
+              <AnalyticsDashboard
+                data={analytics}
+              />
+
+            ) : (
+
+              <div
+                className={styles.error}
+                role="alert"
+              >
+
+                <strong>
+                  Analytics — Database error
+                </strong>
+
+                <p>
+                  Unable to retrieve website statistics.
+                </p>
+
+              </div>
+
+            )}
+
+          </section>
 
           {/* =================================
               WEBSITE CONTROL
@@ -502,8 +587,15 @@ const isOnline = Boolean(
             <div className={styles.sectionHeading}>
 
               <div>
-                <span>01 — MANAGEMENT</span>
-                <h2>Website control.</h2>
+
+                <span>
+                  02 — MANAGEMENT
+                </span>
+
+                <h2>
+                  Website control.
+                </h2>
+
               </div>
 
               <small>
@@ -531,9 +623,13 @@ const isOnline = Boolean(
 
                     <div className={styles.controlInfo}>
 
-                      <h3>{control.title}</h3>
+                      <h3>
+                        {control.title}
+                      </h3>
 
-                      <p>{control.description}</p>
+                      <p>
+                        {control.description}
+                      </p>
 
                     </div>
 
@@ -568,6 +664,8 @@ const isOnline = Boolean(
 
                   </div>
 
+                  {/* CONTROL STATUS */}
+
                   <div className={styles.controlStatus}>
 
                     <span
@@ -590,6 +688,8 @@ const isOnline = Boolean(
 
                   </div>
 
+                  {/* CONTROL NOTICE */}
+
                   <div className={styles.notice}>
 
                     {!settings
@@ -599,6 +699,8 @@ const isOnline = Boolean(
                         : control.disabledMessage}
 
                   </div>
+
+                  {/* CONTROL FOOTER */}
 
                   <div className={styles.controlFooter}>
 
@@ -632,7 +734,9 @@ const isOnline = Boolean(
                   <strong>
                     Website status unavailable.
                   </strong>
+
                   {" "}
+
                   Public access status could not be verified.
                   Check your Supabase configuration.
                 </>
@@ -643,7 +747,9 @@ const isOnline = Boolean(
                   <strong>
                     Website is online.
                   </strong>
+
                   {" "}
+
                   All public pages are accessible to visitors.
                 </>
 
@@ -653,11 +759,17 @@ const isOnline = Boolean(
                   <strong>
                     Public access restricted.
                   </strong>
+
                   {" "}
+
                   Visitors currently see the{" "}
+
                   {maintenance
                     ? "Maintenance"
-                    : "Coming Soon"}{" "}
+                    : "Coming Soon"}
+
+                  {" "}
+
                   page. Your administrator session retains
                   full website access.
                 </>
@@ -680,8 +792,15 @@ const isOnline = Boolean(
             <div className={styles.sectionHeading}>
 
               <div>
-                <span>02 — COMMUNICATION</span>
-                <h2>Popup Manager.</h2>
+
+                <span>
+                  03 — COMMUNICATION
+                </span>
+
+                <h2>
+                  Popup Manager.
+                </h2>
+
               </div>
 
               <small
@@ -715,9 +834,11 @@ const isOnline = Boolean(
                 <div className={styles.notice}>
 
                   <strong>
+
                     {!popupEnabled
                       ? "Website popup is disabled."
                       : "Website popup is enabled."}
+
                   </strong>
 
                   {" "}
@@ -735,22 +856,23 @@ const isOnline = Boolean(
 
                 {/* RESTRICTED WEBSITE WARNING */}
 
-                {popupEnabled && (maintenance || comingSoon) && (
+                {popupEnabled &&
+                  (maintenance || comingSoon) && (
 
-                  <div className={styles.notice}>
+                    <div className={styles.notice}>
 
-                    <strong>
-                      Public access is currently restricted.
-                    </strong>
+                      <strong>
+                        Public access is currently restricted.
+                      </strong>
 
-                    {" "}
+                      {" "}
 
-                    The popup will not appear on the
-                    Coming Soon or Maintenance pages.
+                      The popup will not appear on the
+                      Coming Soon or Maintenance pages.
 
-                  </div>
+                    </div>
 
-                )}
+                  )}
 
               </>
 
@@ -761,13 +883,15 @@ const isOnline = Boolean(
                 role="alert"
               >
 
-                <strong>Popup Manager — Database error</strong>
+                <strong>
+                  Popup Manager — Database error
+                </strong>
 
                 <p>
                   {popupError || "Unknown database error."}
                 </p>
 
-                 </div>
+              </div>
 
             )}
 
@@ -785,8 +909,15 @@ const isOnline = Boolean(
             <div className={styles.sectionHeading}>
 
               <div>
-                <span>03 — NAVIGATION</span>
-                <h2>Website pages.</h2>
+
+                <span>
+                  04 — NAVIGATION
+                </span>
+
+                <h2>
+                  Website pages.
+                </h2>
+
               </div>
 
               <small>
@@ -813,13 +944,19 @@ const isOnline = Boolean(
 
                   <div className={styles.pageInfo}>
 
-                    <strong>{page.name}</strong>
+                    <strong>
+                      {page.name}
+                    </strong>
 
-                    <small>{page.description}</small>
+                    <small>
+                      {page.description}
+                    </small>
 
                   </div>
 
-                  <code>{page.href}</code>
+                  <code>
+                    {page.href}
+                  </code>
 
                   <span className={styles.pageArrow}>
                     ↗
@@ -845,32 +982,70 @@ const isOnline = Boolean(
             <div className={styles.sectionHeading}>
 
               <div>
-                <span>04 — INFRASTRUCTURE</span>
-                <h2>System information.</h2>
+
+                <span>
+                  05 — INFRASTRUCTURE
+                </span>
+
+                <h2>
+                  System information.
+                </h2>
+
               </div>
 
             </div>
 
             <div className={styles.system}>
 
+              {/* FRAMEWORK */}
+
               <div>
-                <span>Framework</span>
-                <strong>Next.js / App Router</strong>
+
+                <span>
+                  Framework
+                </span>
+
+                <strong>
+                  Next.js / App Router
+                </strong>
+
               </div>
 
+              {/* HOSTING */}
+
               <div>
-                <span>Hosting platform</span>
-                <strong>Vercel</strong>
+
+                <span>
+                  Hosting platform
+                </span>
+
+                <strong>
+                  Vercel
+                </strong>
+
               </div>
 
+              {/* DATABASE PROVIDER */}
+
               <div>
-                <span>Database provider</span>
-                <strong>Supabase</strong>
+
+                <span>
+                  Database provider
+                </span>
+
+                <strong>
+                  Supabase
+                </strong>
+
               </div>
 
+              {/* DATABASE STATUS */}
+
               <div>
 
-                <span>Database status</span>
+                <span>
+                  Database status
+                </span>
 
                 <strong
                   className={
@@ -879,33 +1054,128 @@ const isOnline = Boolean(
                       : styles.orangeText
                   }
                 >
+
                   {settings && popupSettings
                     ? "Connected"
                     : settings || popupSettings
                       ? "Partial connection"
                       : "Unavailable"}
+
+                </strong>
+
+              </div>
+
+              {/* ANALYTICS STATUS */}
+
+              <div>
+
+                <span>
+                  Analytics database
+                </span>
+
+                <strong
+                  className={
+                    analytics
+                      ? styles.greenText
+                      : styles.orangeText
+                  }
+                >
+
+                  {analytics
+                    ? "Connected"
+                    : "Unavailable"}
+
+                </strong>
+
+              </div>
+
+              {/* ANALYTICS SYSTEM */}
+
+              <div>
+
+                <span>
+                  Analytics system
+                </span>
+
+                <strong>
+                  BSN Analytics / V.01
                 </strong>
 
               </div>
 
               <div>
-                <span>Authentication</span>
-                <strong>Auth.js</strong>
+
+                <span>
+                  Analytics measurement
+                </span>
+
+                <strong>
+                  Cookie-free event tracking
+                </strong>
+
               </div>
 
               <div>
-                <span>Current account</span>
-                <strong>{session.user.email}</strong>
+
+                <span>
+                  Analytics reporting period
+                </span>
+
+                <strong>
+                  Up to 90 days
+                </strong>
+
               </div>
 
+              {/* AUTHENTICATION */}
+
               <div>
-                <span>Account permissions</span>
-                <strong>Administrator</strong>
+
+                <span>
+                  Authentication
+                </span>
+
+                <strong>
+                  Auth.js
+                </strong>
+
               </div>
 
+              {/* CURRENT ACCOUNT */}
+
               <div>
 
-                <span>Website status</span>
+                <span>
+                  Current account
+                </span>
+
+                <strong>
+                  {session.user.email}
+                </strong>
+
+              </div>
+
+              {/* PERMISSIONS */}
+
+              <div>
+
+                <span>
+                  Account permissions
+                </span>
+
+                <strong>
+                  Administrator
+                </strong>
+
+              </div>
+
+              {/* WEBSITE STATUS */}
+
+              <div>
+
+                <span>
+                  Website status
+                </span>
 
                 <strong
                   className={
@@ -914,44 +1184,62 @@ const isOnline = Boolean(
                       : styles.orangeText
                   }
                 >
+
                   {websiteStatus}
+
                 </strong>
 
               </div>
 
+              {/* COMING SOON */}
+
               <div>
 
-                <span>Coming Soon mode</span>
+                <span>
+                  Coming Soon mode
+                </span>
 
                 <strong>
+
                   {!settings
                     ? "Unavailable"
                     : comingSoon
                       ? "Enabled"
                       : "Disabled"}
+
                 </strong>
 
               </div>
 
+              {/* MAINTENANCE */}
+
               <div>
 
-                <span>Maintenance mode</span>
+                <span>
+                  Maintenance mode
+                </span>
 
                 <strong>
+
                   {!settings
                     ? "Unavailable"
                     : maintenance
                       ? "Enabled"
                       : "Disabled"}
+
                 </strong>
 
               </div>
 
-              {/* POPUP SYSTEM INFORMATION */}
+              {/* =================================
+                  POPUP SYSTEM INFORMATION
+              ================================= */}
 
               <div>
 
-                <span>Website popup</span>
+                <span>
+                  Website popup
+                </span>
 
                 <strong
                   className={
@@ -960,14 +1248,20 @@ const isOnline = Boolean(
                       : styles.orangeText
                   }
                 >
+
                   {popupStatus}
+
                 </strong>
 
               </div>
 
+              {/* POPUP DATABASE */}
+
               <div>
 
-                <span>Popup database</span>
+                <span>
+                  Popup database
+                </span>
 
                 <strong
                   className={
@@ -976,18 +1270,25 @@ const isOnline = Boolean(
                       : styles.orangeText
                   }
                 >
+
                   {popupSettings
                     ? "Connected"
                     : "Unavailable"}
+
                 </strong>
 
               </div>
 
+              {/* POPUP FREQUENCY */}
+
               <div>
 
-                <span>Popup frequency</span>
+                <span>
+                  Popup frequency
+                </span>
 
                 <strong>
+
                   {!popupSettings
                     ? "Unavailable"
                     : popupSettings.frequency === "always"
@@ -995,25 +1296,36 @@ const isOnline = Boolean(
                       : popupSettings.frequency === "session"
                         ? "Once per session"
                         : "Once per browser"}
+
                 </strong>
 
               </div>
 
+              {/* POPUP DELAY */}
+
               <div>
 
-                <span>Popup display delay</span>
+                <span>
+                  Popup display delay
+                </span>
 
                 <strong>
+
                   {popupSettings
                     ? `${popupSettings.delay} seconds`
                     : "Unavailable"}
+
                 </strong>
 
               </div>
 
+              {/* POPUP LAST UPDATE */}
+
               <div>
 
-                <span>Last popup update</span>
+                <span>
+                  Last popup update
+                </span>
 
                 <strong>
                   {popupLastUpdate}
@@ -1021,9 +1333,13 @@ const isOnline = Boolean(
 
               </div>
 
+              {/* WEBSITE LAST UPDATE */}
+
               <div>
 
-                <span>Last website settings update</span>
+                <span>
+                  Last website settings update
+                </span>
 
                 <strong>
                   {lastUpdate}
