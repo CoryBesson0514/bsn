@@ -7,6 +7,10 @@ import {
 } from "./popup";
 
 // =========================================
+// BSN — POPUP DATABASE
+// =========================================
+
+// =========================================
 // GET POPUP SETTINGS
 // =========================================
 
@@ -14,6 +18,26 @@ export async function getPopupSettings(): Promise<PopupSettings> {
   const supabase = getSupabase();
 
   console.log("[BSN Popup] Loading settings...");
+
+  // =========================================
+  // DATABASE DIAGNOSTIC V2
+  // =========================================
+
+  const diagnostic = await supabase
+    .schema("public")
+    .from("website_popup")
+    .select("id")
+    .limit(1);
+
+  console.log("[BSN POPUP DIAGNOSTIC V2]", {
+    status: diagnostic.status,
+    data: diagnostic.data,
+    error: diagnostic.error,
+  });
+
+  // =========================================
+  // LOAD POPUP SETTINGS
+  // =========================================
 
   const { data, error, status } = await supabase
     .schema("public")
@@ -56,6 +80,7 @@ export async function getPopupSettings(): Promise<PopupSettings> {
     });
 
     return settings;
+
   } catch (error) {
     console.error(
       "[BSN Popup] Normalization failed:",

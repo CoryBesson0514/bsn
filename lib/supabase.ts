@@ -1,25 +1,35 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+
+// =========================================
+// BSN — SUPABASE CONFIGURATION
+// =========================================
+
+const EXPECTED_PROJECT = "zjnwxebojwclwslarshj";
 
 // =========================================
 // SUPABASE CONNECTION
 // =========================================
 
 export function getSupabase() {
-  const url =
-    process.env.SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = "https://zjnwxebojwclwslarshj.supabase.co";
 
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key =
+     process.env.BSN_DATABASE_SECRET?.trim();
 
-  console.log("[BSN DEBUG]", {
-  supabaseUrl: url,
-  hasServiceKey: Boolean(key),
-  keyLength: key?.length,
-  keyType: key?.startsWith("sb_secret_")
-    ? "Secret key"
-    : "Legacy key",
-});
+  console.log("[BSN DATABASE V2]", {
+    url,
+    expectedProject: EXPECTED_PROJECT,
+    environment: process.env.VERCEL_ENV,
+    deployment: process.env.VERCEL_URL,
+    hasKey: Boolean(key),
+    keyType: key?.startsWith("sb_secret_")
+      ? "Secret key"
+      : "Legacy or unknown",
+  });
+
+  // CHECK ENVIRONMENT VARIABLES
 
   if (!url || !key) {
     throw new Error(
@@ -27,10 +37,30 @@ export function getSupabase() {
     );
   }
 
+  // CHECK SUPABASE PROJECT
+
+  const hostname = new URL(url).hostname;
+
+  if (
+    hostname !== `${EXPECTED_PROJECT}.supabase.co`
+  ) {
+    console.error(
+      "[BSN Supabase] Incorrect project:",
+      hostname
+    );
+
+    throw new Error(
+      `[BSN] Incorrect Supabase project: ${hostname}`
+    );
+  }
+
+  // CREATE CLIENT
+
   return createClient(url, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
 
     global: {
@@ -50,7 +80,8 @@ export function getSupabase() {
 export async function getSiteSettings() {
   const supabase = getSupabase();
 
-  const { data, error } = await supabase
+  const { data, error, status } = await supabase
+    .schema("public")
     .from("site_settings")
     .select(
       "coming_soon_mode, maintenance_mode, updated_at"
@@ -59,7 +90,12 @@ export async function getSiteSettings() {
     .single();
 
   if (error || !data) {
-    console.error("[BSN Site Settings]", error);
+    console.error("[BSN SITE SETTINGS V2]", {
+      status,
+      code: error?.code,
+      message: error?.message,
+      details: error?.details,
+    });
 
     throw new Error(
       "Unable to load site settings."
@@ -78,7 +114,8 @@ export async function updateWebsiteMode(
 ) {
   const supabase = getSupabase();
 
-  const { error } = await supabase
+  const { error, status } = await supabase
+    .schema("public")
     .from("site_settings")
     .update({
       coming_soon_mode: mode === "coming-soon",
@@ -90,10 +127,20 @@ export async function updateWebsiteMode(
     .single();
 
   if (error) {
-    console.error("[BSN Website Mode]", error);
+    console.error("[BSN WEBSITE MODE V2]", {
+      status,
+      code: error.code,
+      message: error.message,
+      details: error.details,
+    });
 
     throw new Error(
       "Unable to update website mode."
     );
   }
+
+  console.log(
+    "[BSN] Website mode successfully updated:",
+    mode
+  );
 }
