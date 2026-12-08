@@ -4,3 +4,5 @@ node_modules
 .bsn-cache/
 *.[Aa][Rr][Ww]
 *.[Aa][Rr][Ww]_
+.vercel
+.env*
