@@ -1,13 +1,21 @@
-
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
-function getSupabase() {
-  const url = process.env.SUPABASE_URL;
+// =========================================
+// SUPABASE CONNECTION
+// =========================================
+
+export function getSupabase() {
+  const url =
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL;
+
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !key) {
-    throw new Error("Supabase configuration missing.");
+    throw new Error(
+      "[BSN Supabase] Configuration missing."
+    );
   }
 
   return createClient(url, key, {
@@ -15,6 +23,7 @@ function getSupabase() {
       persistSession: false,
       autoRefreshToken: false,
     },
+
     global: {
       fetch: (input, init) =>
         fetch(input, {
@@ -25,21 +34,35 @@ function getSupabase() {
   });
 }
 
+// =========================================
+// WEBSITE SETTINGS
+// =========================================
+
 export async function getSiteSettings() {
   const supabase = getSupabase();
 
   const { data, error } = await supabase
     .from("site_settings")
-    .select("coming_soon_mode, maintenance_mode, updated_at")
+    .select(
+      "coming_soon_mode, maintenance_mode, updated_at"
+    )
     .eq("id", 1)
     .single();
 
   if (error || !data) {
-    throw new Error("Unable to load site settings.");
+    console.error("[BSN Site Settings]", error);
+
+    throw new Error(
+      "Unable to load site settings."
+    );
   }
 
   return data;
 }
+
+// =========================================
+// WEBSITE MODE
+// =========================================
 
 export async function updateWebsiteMode(
   mode: "online" | "coming-soon" | "maintenance"
@@ -58,6 +81,10 @@ export async function updateWebsiteMode(
     .single();
 
   if (error) {
-    throw new Error("Unable to update website mode.");
+    console.error("[BSN Website Mode]", error);
+
+    throw new Error(
+      "Unable to update website mode."
+    );
   }
 }

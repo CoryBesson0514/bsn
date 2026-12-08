@@ -1,50 +1,80 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
-import { normalizePopup, type PopupSettings } from "./popup";
 
-function getDatabase() {
-  const url =
-    process.env.SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL;
+import { getSupabase } from "./supabase";
 
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import {
+  normalizePopup,
+  type PopupSettings,
+} from "./popup";
 
-  if (!url || !key) {
-    throw new Error("Missing Supabase configuration");
-  }
-
-  return createClient(url, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
-}
+// =========================================
+// GET POPUP SETTINGS
+// =========================================
 
 export async function getPopupSettings(): Promise<PopupSettings> {
-  const { data, error } = await getDatabase()
+  const supabase = getSupabase();
+
+  const { data, error } = await supabase
+    .schema("public")
     .from("website_popup")
     .select("*")
     .eq("id", 1)
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error("[BSN Popup] Read failed:", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+
+    throw new Error(
+      `[BSN Popup] ${error.code}: ${error.message}`
+    );
+  }
+
+  if (!data) {
+    throw new Error(
+      "[BSN Popup] No settings found for ID 1."
+    );
+  }
 
   return normalizePopup(data);
 }
 
+// =========================================
+// UPDATE POPUP SETTINGS
+// =========================================
+
 export async function updatePopupSettings(
   settings: PopupSettings
-) {
-  const { error } = await getDatabase()
+): Promise<void> {
+  const supabase = getSupabase();
+
+  const normalized = normalizePopup(settings);
+
+  const { error } = await supabase
+    .schema("public")
     .from("website_popup")
     .update({
-      ...normalizePopup(settings),
+      ...normalized,
       updated_at: new Date().toISOString(),
     })
     .eq("id", 1)
     .select("id")
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error("[BSN Popup] Update failed:", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+
+    throw new Error(
+      `[BSN Popup] ${error.code}: ${error.message}`
+    );
+  }
 }
