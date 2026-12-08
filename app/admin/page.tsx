@@ -1,8 +1,9 @@
-
 import { auth } from "../../auth";
 import { redirect } from "next/navigation";
 import { getSiteSettings } from "../../lib/supabase";
+import { getPopupSettings } from "../../lib/popup-db";
 import { setWebsiteMode, logout } from "./actions";
+import PopupManager from "./PopupManager";
 import Link from "next/link";
 import styles from "./admin.module.css";
 
@@ -26,16 +27,24 @@ export default async function AdminPage() {
   }
 
   // =========================================
-  // WEBSITE SETTINGS
+  // DATABASE SETTINGS
   // =========================================
 
-  const settings = await getSiteSettings().catch((error) => {
-    console.error("[BSN Admin] Database error:", error);
-    return null;
-  });
+  const [settings, popupSettings] = await Promise.all([
+    getSiteSettings().catch((error) => {
+      console.error("[BSN Admin] Database error:", error);
+      return null;
+    }),
+
+    getPopupSettings().catch((error) => {
+      console.error("[BSN Popup] Database error:", error);
+      return null;
+    }),
+  ]);
 
   const maintenance = settings?.maintenance_mode ?? false;
   const comingSoon = settings?.coming_soon_mode ?? false;
+  const popupEnabled = popupSettings?.enabled ?? false;
 
   const isOnline = Boolean(
     settings && !maintenance && !comingSoon
@@ -49,12 +58,24 @@ export default async function AdminPage() {
         ? "Coming Soon"
         : "Online";
 
+  const popupStatus = !popupSettings
+    ? "Unavailable"
+    : popupEnabled
+      ? "Enabled"
+      : "Disabled";
+
+  const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Europe/Paris",
+  });
+
   const lastUpdate = settings?.updated_at
-    ? new Intl.DateTimeFormat("fr-FR", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Europe/Paris",
-      }).format(new Date(settings.updated_at))
+    ? dateFormatter.format(new Date(settings.updated_at))
+    : "Unavailable";
+
+  const popupLastUpdate = popupSettings?.updated_at
+    ? dateFormatter.format(new Date(popupSettings.updated_at))
     : "Unavailable";
 
   // =========================================
@@ -143,6 +164,7 @@ export default async function AdminPage() {
       <aside className={styles.sidebar}>
 
         <div className={styles.brand}>
+
           <img
             className={styles.logo}
             src="/hero.jpg"
@@ -152,6 +174,7 @@ export default async function AdminPage() {
           <span className={styles.brandSubtitle}>
             CONTROL CENTER
           </span>
+
         </div>
 
         <nav className={styles.navigation}>
@@ -171,6 +194,11 @@ export default async function AdminPage() {
           <a href="#website">
             <span>◎</span>
             Website control
+          </a>
+
+          <a href="#popup">
+            <span>◫</span>
+            Popup Manager
           </a>
 
           <a href="#pages">
@@ -225,18 +253,23 @@ export default async function AdminPage() {
 
         </nav>
 
+        {/* SIDEBAR ACCOUNT */}
+
         <div className={styles.sidebarBottom}>
 
           <div className={styles.account}>
+
             <span className={styles.accountDot} />
 
             <div>
               <strong>Administrator</strong>
               <small>Authenticated session</small>
             </div>
+
           </div>
 
           <form action={logout}>
+
             <button
               type="submit"
               className={styles.logout}
@@ -244,6 +277,7 @@ export default async function AdminPage() {
               Sign out
               <span>↗</span>
             </button>
+
           </form>
 
         </div>
@@ -285,8 +319,9 @@ export default async function AdminPage() {
             <h1>Overview.</h1>
 
             <p>
-              Manage your website, control public access
-              and monitor your creative workspace.
+              Manage your website, control public access,
+              publish announcements and monitor your
+              creative workspace.
             </p>
 
           </section>
@@ -346,14 +381,16 @@ export default async function AdminPage() {
 
               <strong
                 className={
-                  settings
+                  settings && popupSettings
                     ? styles.greenText
                     : styles.orangeText
                 }
               >
-                {settings
+                {settings && popupSettings
                   ? "Connected"
-                  : "Unavailable"}
+                  : settings || popupSettings
+                    ? "Partial"
+                    : "Unavailable"}
               </strong>
 
               <small>Supabase infrastructure</small>
@@ -529,21 +566,32 @@ export default async function AdminPage() {
             <div className={styles.notice}>
 
               {!settings ? (
+
                 <>
-                  <strong>Website status unavailable.</strong>
+                  <strong>
+                    Website status unavailable.
+                  </strong>
                   {" "}
-                  Public access defaults to maintenance
-                  until the database connection is restored.
+                  Public access status could not be verified.
+                  Check your Supabase configuration.
                 </>
+
               ) : isOnline ? (
+
                 <>
-                  <strong>Website is online.</strong>
+                  <strong>
+                    Website is online.
+                  </strong>
                   {" "}
                   All public pages are accessible to visitors.
                 </>
+
               ) : (
+
                 <>
-                  <strong>Public access restricted.</strong>
+                  <strong>
+                    Public access restricted.
+                  </strong>
                   {" "}
                   Visitors currently see the{" "}
                   {maintenance
@@ -552,9 +600,113 @@ export default async function AdminPage() {
                   page. Your administrator session retains
                   full website access.
                 </>
+
               )}
 
             </div>
+
+          </section>
+
+          {/* =================================
+              POPUP MANAGER
+          ================================= */}
+
+          <section
+            id="popup"
+            className={styles.section}
+          >
+
+            <div className={styles.sectionHeading}>
+
+              <div>
+                <span>02 — COMMUNICATION</span>
+                <h2>Popup Manager.</h2>
+              </div>
+
+              <small
+                className={
+                  popupSettings && popupEnabled
+                    ? styles.greenText
+                    : styles.orangeText
+                }
+              >
+                ● {!popupSettings
+                  ? "Unavailable"
+                  : popupEnabled
+                    ? "Currently active"
+                    : "Currently disabled"}
+              </small>
+
+            </div>
+
+            {popupSettings ? (
+
+              <>
+
+                {/* POPUP EDITOR */}
+
+                <PopupManager
+                  initial={popupSettings}
+                />
+
+                {/* POPUP INFORMATION */}
+
+                <div className={styles.notice}>
+
+                  <strong>
+                    {!popupEnabled
+                      ? "Website popup is disabled."
+                      : "Website popup is enabled."}
+                  </strong>
+
+                  {" "}
+
+                  {popupEnabled
+                    ? "The published announcement can be displayed to visitors on public website pages."
+                    : "No announcement is currently displayed to visitors."}
+
+                  {" "}
+
+                  Changes can be published directly
+                  from the editor without redeployment.
+
+                </div>
+
+                {/* RESTRICTED WEBSITE WARNING */}
+
+                {popupEnabled && (maintenance || comingSoon) && (
+
+                  <div className={styles.notice}>
+
+                    <strong>
+                      Public access is currently restricted.
+                    </strong>
+
+                    {" "}
+
+                    The popup will not appear on the
+                    Coming Soon or Maintenance pages.
+
+                  </div>
+
+                )}
+
+              </>
+
+            ) : (
+
+              <div
+                className={styles.error}
+                role="alert"
+              >
+
+                Unable to retrieve popup settings.
+                Check your Supabase configuration and
+                verify that the website_popup table exists.
+
+              </div>
+
+            )}
 
           </section>
 
@@ -570,7 +722,7 @@ export default async function AdminPage() {
             <div className={styles.sectionHeading}>
 
               <div>
-                <span>02 — NAVIGATION</span>
+                <span>03 — NAVIGATION</span>
                 <h2>Website pages.</h2>
               </div>
 
@@ -630,7 +782,7 @@ export default async function AdminPage() {
             <div className={styles.sectionHeading}>
 
               <div>
-                <span>03 — INFRASTRUCTURE</span>
+                <span>04 — INFRASTRUCTURE</span>
                 <h2>System information.</h2>
               </div>
 
@@ -654,18 +806,21 @@ export default async function AdminPage() {
               </div>
 
               <div>
+
                 <span>Database status</span>
 
                 <strong
                   className={
-                    settings
+                    settings && popupSettings
                       ? styles.greenText
                       : styles.orangeText
                   }
                 >
-                  {settings
+                  {settings && popupSettings
                     ? "Connected"
-                    : "Unavailable"}
+                    : settings || popupSettings
+                      ? "Partial connection"
+                      : "Unavailable"}
                 </strong>
 
               </div>
@@ -686,6 +841,7 @@ export default async function AdminPage() {
               </div>
 
               <div>
+
                 <span>Website status</span>
 
                 <strong
@@ -701,6 +857,7 @@ export default async function AdminPage() {
               </div>
 
               <div>
+
                 <span>Coming Soon mode</span>
 
                 <strong>
@@ -714,6 +871,7 @@ export default async function AdminPage() {
               </div>
 
               <div>
+
                 <span>Maintenance mode</span>
 
                 <strong>
@@ -726,9 +884,88 @@ export default async function AdminPage() {
 
               </div>
 
+              {/* POPUP SYSTEM INFORMATION */}
+
               <div>
-                <span>Last settings update</span>
-                <strong>{lastUpdate}</strong>
+
+                <span>Website popup</span>
+
+                <strong
+                  className={
+                    popupSettings && popupEnabled
+                      ? styles.greenText
+                      : styles.orangeText
+                  }
+                >
+                  {popupStatus}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Popup database</span>
+
+                <strong
+                  className={
+                    popupSettings
+                      ? styles.greenText
+                      : styles.orangeText
+                  }
+                >
+                  {popupSettings
+                    ? "Connected"
+                    : "Unavailable"}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Popup frequency</span>
+
+                <strong>
+                  {!popupSettings
+                    ? "Unavailable"
+                    : popupSettings.frequency === "always"
+                      ? "Every page load"
+                      : popupSettings.frequency === "session"
+                        ? "Once per session"
+                        : "Once per browser"}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Popup display delay</span>
+
+                <strong>
+                  {popupSettings
+                    ? `${popupSettings.delay} seconds`
+                    : "Unavailable"}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Last popup update</span>
+
+                <strong>
+                  {popupLastUpdate}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Last website settings update</span>
+
+                <strong>
+                  {lastUpdate}
+                </strong>
+
               </div>
 
             </div>
@@ -747,7 +984,7 @@ export default async function AdminPage() {
             </span>
 
             <span>
-              PRIVATE CONTROL CENTER / V.02
+              PRIVATE CONTROL CENTER / V.03
             </span>
 
           </footer>
