@@ -562,6 +562,10 @@ export default function Home() {
                 All rights reserved.
               </span>
 
+              <Link href="/politique-de-confidentialite">
+                Politique de confidentialité
+              </Link>
+
               <span>
                 Independent visual production.
               </span>
