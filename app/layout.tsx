@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bodoni_Moda } from "next/font/google";
 import "./globals.css";
+import LiveTracker from "./components/LiveTracker";
 
 import BSNIntro from "./components/BSNIntro";
 import WebsitePopup from "./components/WebsitePopup";
@@ -75,6 +76,7 @@ export default async function Layout({
         {/* Analytics Tracker */}
         
         <AnalyticsTracker />
+        <LiveTracker />
 
       </body>
     </html>

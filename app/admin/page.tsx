@@ -4,6 +4,7 @@ import { getSiteSettings } from "../../lib/supabase";
 import { getPopupSettings } from "../../lib/popup-db";
 import { getAnalytics } from "../../lib/analytics";
 import { setWebsiteMode, logout } from "./actions";
+import LiveAnalytics from "./LiveAnalytics";
 
 import AnalyticsDashboard from "./AnalyticsDashboard";
 import PopupManager from "./PopupManager";
@@ -243,9 +244,14 @@ export default async function AdminPage() {
             Overview
           </a>
 
+          <a href="#live">
+            <span>◉</span>
+            Live visitors
+          </a>
+
           <a href="#analytics">
             <span>↗</span>
-            Analytics
+             Analytics
           </a>
 
           <a href="#website">
@@ -514,6 +520,31 @@ export default async function AdminPage() {
           {/* =================================
               BSN ANALYTICS
           ================================= */}
+
+          {/* =================================
+              BSN LIVE ANALYTICS
+          ================================= */}
+
+          <section
+            id="live"
+            className={styles.section}
+>
+            <div className={styles.sectionHeading}>
+
+             <div>
+                <span>00 — REALTIME MONITORING</span>
+               <h2>Live visitors.</h2>
+             </div>
+
+             <small>
+               Automatic refresh
+              </small>
+
+           </div>
+
+            <LiveAnalytics />
+
+      </section>
 
           <section
             id="analytics"
