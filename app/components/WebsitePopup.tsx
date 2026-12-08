@@ -65,9 +65,16 @@ export default function WebsitePopup({
   }, [settings, blocked, preview]);
 
   useEffect(() => {
-    if (preview || !visible || blocked || !settings.enabled) return;
+    if (
+      preview ||
+      !visible ||
+      blocked ||
+      !settings.enabled
+    ) return;
 
-    const previousFocus = document.activeElement as HTMLElement;
+    const previousFocus =
+      document.activeElement as HTMLElement;
+
     closeRef.current?.focus();
 
     function handleKey(event: KeyboardEvent) {
@@ -84,7 +91,10 @@ export default function WebsitePopup({
     };
   }, [visible, preview, blocked, settings.enabled]);
 
-  if (!preview && (!visible || blocked || !settings.enabled)) {
+  if (
+    !preview &&
+    (!visible || blocked || !settings.enabled)
+  ) {
     return null;
   }
 
@@ -114,6 +124,8 @@ export default function WebsitePopup({
         }}
         onClick={(event) => event.stopPropagation()}
       >
+        {/* CLOSE BUTTON */}
+
         <button
           ref={closeRef}
           className={styles.close}
@@ -121,8 +133,23 @@ export default function WebsitePopup({
           onClick={close}
           disabled={preview}
         >
-          ×
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
         </button>
+
+        {/* OPTIONAL IMAGE */}
 
         {image && (
           <div className={styles.media}>
@@ -130,22 +157,43 @@ export default function WebsitePopup({
           </div>
         )}
 
+        {/* POPUP CONTENT */}
+
         <div className={styles.body}>
-          <div className={styles.brand}>BSN.</div>
 
-          {settings.eyebrow && (
-            <span className={styles.eyebrow}>
-              {settings.eyebrow}
-            </span>
-          )}
+          {/* BSN LOGO */}
 
-          <h2 className={styles.title}>
-            {settings.title}
-          </h2>
+          <div className={styles.brand}>
+            <img
+              src="/animation/BSN New Logo White.png"
+              alt="BSN Visual Studio"
+              className={styles.brandLogo}
+            />
+          </div>
 
-          <p className={styles.message}>
-            {settings.message}
-          </p>
+          {/* EDITORIAL CONTENT */}
+
+          <div className={styles.content}>
+
+            {settings.eyebrow && (
+              <span className={styles.eyebrow}>
+                {settings.eyebrow}
+              </span>
+            )}
+
+            <h2 className={styles.title}>
+              {settings.title}
+            </h2>
+
+            {settings.message && (
+              <p className={styles.message}>
+                {settings.message}
+              </p>
+            )}
+
+          </div>
+
+          {/* CALL TO ACTION */}
 
           {settings.button_text && link && (
             <a
@@ -159,14 +207,33 @@ export default function WebsitePopup({
                 else close();
               }}
             >
-              {settings.button_text}
-              <span>↗</span>
+              <span>{settings.button_text}</span>
+
+              <svg
+                className={styles.buttonArrow}
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 18L18 6M6 6H18V18"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </a>
           )}
+
+          {/* STUDIO SIGNATURE */}
 
           <div className={styles.footer}>
             INDEPENDENT VISUAL PRODUCTION
           </div>
+
         </div>
       </div>
     </div>
