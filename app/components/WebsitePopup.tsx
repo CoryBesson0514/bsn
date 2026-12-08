@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { PopupSettings } from "../../lib/popup";
 import { safeUrl } from "../../lib/popup";
 import styles from "./popup.module.css";
+import { trackEvent } from "./AnalyticsTracker";
 
 type Props = {
   settings: PopupSettings;
@@ -49,6 +50,7 @@ export default function WebsitePopup({
 
     const timeout = window.setTimeout(() => {
       setVisible(true);
+      trackEvent("popup_view", window.location.pathname);
 
       try {
         if (settings.frequency === "once") {
@@ -102,7 +104,10 @@ export default function WebsitePopup({
   const link = safeUrl(settings.button_url);
 
   function close() {
-    if (!preview) setVisible(false);
+    if (!preview) {
+    trackEvent("popup_close", pathname);
+    setVisible(false);
+    }
   }
 
   return (
@@ -204,9 +209,13 @@ export default function WebsitePopup({
                 color: settings.button_text_color,
               }}
               onClick={(event) => {
-                if (preview) event.preventDefault();
-                else close();
-              }}
+               if (preview) {
+               event.preventDefault();
+                 } else {
+                  trackEvent("popup_click", pathname);
+                  setVisible(false);
+                }
+}}
             >
               <span>{settings.button_text}</span>
 

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getSiteSettings } from "../../lib/supabase";
 import { getPopupSettings } from "../../lib/popup-db";
 import { setWebsiteMode, logout } from "./actions";
+import { getAnalytics } from "../../lib/analytics";
+import AnalyticsDashboard from "./AnalyticsDashboard";
 import PopupManager from "./PopupManager";
 import Link from "next/link";
 import styles from "./admin.module.css";
@@ -49,6 +51,11 @@ const [settings, popupSettings] = await Promise.all([
     return null;
   }),
 ]);
+
+const analytics = await getAnalytics().catch((error) => {
+  console.error("[BSN Admin Analytics]", error);
+  return null;
+});
 
 const maintenance = settings?.maintenance_mode ?? false;
 const comingSoon = settings?.coming_soon_mode ?? false;
@@ -122,6 +129,47 @@ const isOnline = Boolean(
       href: "/maintenance",
     },
   ];
+
+  {/* =================================
+    BSN ANALYTICS
+================================= */}
+
+<section
+  id="analytics"
+  className={styles.section}
+>
+  <div className={styles.sectionHeading}>
+
+    <div>
+      <span>05 — ANALYTICS</span>
+      <h2>Website traffic.</h2>
+    </div>
+
+    <small
+      className={
+        analytics
+          ? styles.greenText
+          : styles.orangeText
+      }
+    >
+      ● {analytics
+        ? "Analytics connected"
+        : "Unavailable"}
+    </small>
+
+  </div>
+
+  {analytics ? (
+    <AnalyticsDashboard data={analytics} />
+  ) : (
+    <div className={styles.error}>
+      <strong>Analytics — Database error</strong>
+      <p>
+        Unable to retrieve website statistics.
+      </p>
+    </div>
+  )}
+</section>
 
   // =========================================
   // WEBSITE CONTROLS
@@ -333,6 +381,11 @@ const isOnline = Boolean(
             </p>
 
           </section>
+
+          <a href="#analytics">
+          <span>↗</span>
+           Analytics
+          </a>
 
           {/* =================================
               DATABASE ERROR

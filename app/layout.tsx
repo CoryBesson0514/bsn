@@ -5,6 +5,7 @@ import "./globals.css";
 import BSNIntro from "./components/BSNIntro";
 import WebsitePopup from "./components/WebsitePopup";
 import { getPopupSettings } from "../lib/popup-db";
+import AnalyticsTracker from "./components/AnalyticsTracker";
 
 // =========================================
 // RENDERING
@@ -70,6 +71,10 @@ export default async function Layout({
         {popupSettings?.enabled && (
           <WebsitePopup settings={popupSettings} />
         )}
+      
+        {/* Analytics Tracker */}
+        
+        <AnalyticsTracker />
 
       </body>
     </html>
