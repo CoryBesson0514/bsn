@@ -206,36 +206,6 @@ export default function MotionPage() {
 
       </section>
 
-      {/* FOOTER */}
-
-      <footer className={styles.footer}>
-
-        <div className={styles.footerInfo}>
-
-          <a href="#top">Back to top ↑</a>
-
-          <Link href="/#work">
-            ← Retour aux projets
-          </Link>
-
-          <p>
-            © {new Date().getFullYear()} BSN.
-            All rights reserved.
-          </p>
-
-          <p>Independent visual production.</p>
-
-        </div>
-
-        <img
-          className={styles.footerLogo}
-          src="/animation/BSN%20New%20Logo%20White.png"
-          alt="BSN"
-          loading="lazy"
-        />
-
-      </footer>
-
       </main>
     </>
   );

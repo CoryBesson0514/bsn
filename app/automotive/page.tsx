@@ -503,33 +503,6 @@ export default function Automotive() {
 
       </main>
 
-      {/* FOOTER */}
-
-      <footer>
-
-        <Link className="logo" href="/">
-          <img className="logo-image" src="/hero.jpg" alt="BSN" />
-        </Link>
-
-        <span>
-          © {new Date().getFullYear()} BSN —
-          Independent Creative Studio
-        </span>
-
-        <button
-          className={styles.backTop}
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: 'smooth',
-            })
-          }
-        >
-          Retour en haut ↑
-        </button>
-
-      </footer>
-
       {/* LIGHTBOX PLEIN ECRAN */}
 
       {gallery && (

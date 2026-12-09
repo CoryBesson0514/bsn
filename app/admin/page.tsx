@@ -1382,23 +1382,6 @@ export default async function AdminPage() {
 
           </section>
 
-          {/* =================================
-              FOOTER
-          ================================= */}
-
-          <footer className={styles.footer}>
-
-            <span>
-              © {new Date().getFullYear()} BSN.
-              — All rights reserved.
-            </span>
-
-            <span>
-              PRIVATE CONTROL CENTER / V.03
-            </span>
-
-          </footer>
-
         </div>
 
       </div>

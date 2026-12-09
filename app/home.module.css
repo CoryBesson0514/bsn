@@ -607,9 +607,14 @@
 ========================================= */
 
 .footer {
+  --border: #252525;
+  --muted: #929292;
+  --white: #fff;
+
   display: block;
   padding: 35px 4.5% 25px;
   border-top: 1px solid var(--border);
+  color: var(--white);
 }
 
 .footerBottom {
@@ -663,6 +668,8 @@
   flex-wrap: wrap;
   gap: 25px;
   text-align: center;
+  position: relative;
+  left: calc(50vw - 50% - 4.5vw);
 }
 
 .footerBottom .footerLogo {
@@ -862,6 +869,7 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
+    left: 0;
   }
 
   .footerLogo {
@@ -939,8 +947,8 @@
 .footerInfo {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  text-align: center;
 }
 
 .footerSocials {

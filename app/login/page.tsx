@@ -120,12 +120,6 @@ export default function LoginPage() {
         </div>
 
       </section>
-
-      <footer className={styles.footer}>
-        © {new Date().getFullYear()} BSN.
-        All rights reserved.
-      </footer>
-
     </main>
   );
 }

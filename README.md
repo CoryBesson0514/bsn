@@ -10,3 +10,7 @@ Le formulaire envoie les messages à `corybesson14@icloud.com` avec l’API Rese
 - `CONTACT_FROM_EMAIL` : adresse expéditeur vérifiée dans Resend (par exemple `BSN <contact@votredomaine.fr>`).
 
 L’envoi reste désactivé tant que ces deux variables ne sont pas configurées. Les styles de la page sont dans `app/home.module.css`.
+
+## Supabase
+
+Les réglages du site, le popup et les analytics utilisent Supabase. Configurer `BSN_DATABASE_SECRET` dans `.env.local` en développement et dans les variables d’environnement de l’hébergement. Utiliser une clé secrète du projet Supabase et ne jamais la partager ni la committer. L’URL du projet est configurée dans `lib/supabase.ts`.

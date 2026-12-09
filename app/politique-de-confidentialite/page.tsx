@@ -173,10 +173,6 @@ export default function PrivacyPolicyPage() {
         </div>
       </main>
 
-      <footer className={styles.footer}>
-        <Link href="/">BSN. — Accueil</Link>
-        <span>© {new Date().getFullYear()} BSN. Tous droits réservés.</span>
-      </footer>
     </div>
   );
 }

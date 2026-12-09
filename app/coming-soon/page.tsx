@@ -22,11 +22,6 @@ export default function ComingSoon() {
           Website under construction
         </h1>
       </section>
-
-      <footer className={styles.footer}>
-        <p>© 2026 BSN. — All rights reserved.</p>
-        <p>Independent Visual Production.</p>
-      </footer>
     </main>
   );
 }

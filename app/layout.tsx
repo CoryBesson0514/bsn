@@ -7,6 +7,7 @@ import BSNIntro from "./components/BSNIntro";
 import WebsitePopup from "./components/WebsitePopup";
 import { getPopupSettings } from "../lib/popup-db";
 import AnalyticsTracker from "./components/AnalyticsTracker";
+import SiteFooter from "./components/SiteFooter";
 
 // =========================================
 // RENDERING
@@ -66,6 +67,8 @@ export default async function Layout({
         {/* WEBSITE CONTENT */}
 
         {children}
+
+        <SiteFooter />
 
         {/* WEBSITE POPUP */}
 
