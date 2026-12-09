@@ -33,7 +33,7 @@ export default function AboutPage() {
             </Link>
 
             <span className={styles.reference}>
-              BSN / ABOUT / 001
+              BSN / ABOUT / CORY
             </span>
 
           </div>
