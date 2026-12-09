@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
 
       <main className={styles.main}>
         <div className={styles.container}>
-          <header className={styles.header}>
+          <div className={styles.header}>
             <Link href="/" className={styles.back}>
               <span aria-hidden="true">←</span>
               Retour à l’accueil
@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <span>Dernière mise à jour : décembre 2026</span>
             </div>
-          </header>
+          </div>
 
           <article className={styles.content}>
             <section>
