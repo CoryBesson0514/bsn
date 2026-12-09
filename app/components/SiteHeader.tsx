@@ -44,6 +44,9 @@ export default function SiteHeader() {
         <Link href="/motion" onClick={() => setMenuOpen(false)}>
           Motion
         </Link>
+        <Link href="/qui-suis-je" onClick={() => setMenuOpen(false)}>
+          About
+        </Link>
         <Link href="/#contact" onClick={() => setMenuOpen(false)}>
           Contact ↗
         </Link>
