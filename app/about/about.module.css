@@ -271,12 +271,19 @@
   border-top: 1px solid #292929;
 }
 
-.signature strong {
-  font-size: 50px;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -3px;
-  line-height: 1.2;
+.signatureImage {
+  display: block;
+
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+
+  object-fit: contain;
+
+  margin-bottom: 15px;
+
+  pointer-events: none;
+  user-select: none;
 }
 
 .signature > span {
@@ -290,6 +297,12 @@
   font-family: Arial, Helvetica, sans-serif;
   font-size: 11px;
   color: #777;
+}
+
+@media (max-width: 800px) {
+  .signatureImage {
+    width: 220px;
+  }
 }
 
 /* =========================================

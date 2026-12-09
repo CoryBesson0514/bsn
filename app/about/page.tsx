@@ -107,7 +107,7 @@ export default function AboutPage() {
               </h2>
 
               <p className={styles.lead}>
-                I'm Cory, the creative mind behind BSN.
+                I&apos;m Cory, the creative mind behind BSN.
               </p>
 
               <p>
@@ -121,7 +121,7 @@ export default function AboutPage() {
 
               <p>
                 What began as a shared vision has become
-                a deeply personal journey. Things didn't
+                a deeply personal journey. Things didn&apos;t
                 unfold the way I imagined, and somewhere
                 along the way, I had to learn how to move
                 forward on my own.
@@ -141,7 +141,7 @@ export default function AboutPage() {
               </p>
 
               <p>
-                I'm still learning, still experimenting
+                I&apos;m still learning, still experimenting
                 and constantly pushing myself to create
                 something better. Every photograph,
                 every film and every project is another
@@ -149,7 +149,7 @@ export default function AboutPage() {
               </p>
 
               <p>
-                The future is unwritten, and that's
+                The future is unwritten, and that&apos;s
                 what makes it worth pursuing.
               </p>
 
@@ -165,7 +165,13 @@ export default function AboutPage() {
 
               <div className={styles.signature}>
 
-                <strong>Cory.</strong>
+                <Image
+                  src="/about/signature.png"
+                  alt="Signature de Cory"
+                  width={320}
+                  height={110}
+                  className={styles.signatureImage}
+                />
 
                 <span>
                   FOUNDER & CREATIVE DIRECTOR
