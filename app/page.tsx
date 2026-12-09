@@ -14,6 +14,7 @@ import styles from './home.module.css';
 const socialLinks = {
   instagram: 'https://www.instagram.com/bsn.visuals/',
   tiktok: 'https://www.tiktok.com/@VOTRE_PSEUDO',
+  youtube: 'https://www.youtube.com/@bsn.visuals',
 };
 
 /* =========================================
@@ -546,6 +547,30 @@ export default function Home() {
                 >
 
                   <path d="M16.6 2c.4 2.5 1.8 4 4.4 4.2v3.4a8.6 8.6 0 0 1-4.4-1.4v6.9a6.6 6.6 0 1 1-6.6-6.6c.4 0 .7 0 1 .1v3.5a3.3 3.3 0 1 0 2.2 3.1V2z" />
+
+                </svg>
+
+              </a>
+
+              {/* YOUTUBE */}
+
+              <a
+                href={socialLinks.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialLink}
+                aria-label="BSN sur YouTube"
+                title="YouTube"
+              >
+
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
 
                 </svg>
 
