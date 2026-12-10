@@ -65,7 +65,22 @@ async function changeCaption(form:FormData){
 export default async function SocialPage(){
   const db=await admin();
   const [settings, jobs,...counts]=await Promise.all([db.from('bsn_publisher_settings').select('*').eq('id',1).single(),db.from('bsn_publications').select('*').order('captured_at',{ascending:true}).limit(100),...['queued','published','needs_review','failed'].map(status=>db.from('bsn_publications').select('id',{count:'exact',head:true}).eq('status',status))]);
-  if(settings.error||jobs.error||counts.some(c=>c.error))throw new Error('Publisher database unavailable');
+  if (
+  settings.error ||
+  jobs.error ||
+  counts.some((c) => c.error)
+) {
+  console.error("[BSN SOCIAL] Supabase diagnostic:", {
+    settingsError: settings.error,
+    publicationsError: jobs.error,
+    countsErrors: counts.map((c, i) => ({
+      status: ["queued", "published", "needs_review", "failed"][i],
+      error: c.error,
+    })),
+  });
+
+  throw new Error("Publisher database unavailable");
+}
   const cfg=settings.data; const items=await Promise.all((jobs.data||[]).map(async job=>{const r=await db.storage.from('bsn-instagram').createSignedUrl(job.paths[0],900);return {...job,preview:r.data?.signedUrl};}));
   return <main className={styles.page}>
     <Link href="/admin" className={styles.back}>← Back to dashboard</Link>
