@@ -65,19 +65,31 @@ async function changeCaption(form:FormData){
 export default async function SocialPage(){
   const db=await admin();
   const [settings, jobs,...counts]=await Promise.all([db.from('bsn_publisher_settings').select('*').eq('id',1).single(),db.from('bsn_publications').select('*').order('captured_at',{ascending:true}).limit(100),...['queued','published','needs_review','failed'].map(status=>db.from('bsn_publications').select('id',{count:'exact',head:true}).eq('status',status))]);
-  if (
+ if (
   settings.error ||
   jobs.error ||
   counts.some((c) => c.error)
 ) {
-  console.error("[BSN SOCIAL] Supabase diagnostic:", {
-    settingsError: settings.error,
-    publicationsError: jobs.error,
-    countsErrors: counts.map((c, i) => ({
-      status: ["queued", "published", "needs_review", "failed"][i],
-      error: c.error,
-    })),
-  });
+  console.error(
+    "[BSN SOCIAL] DATABASE ERROR:",
+    JSON.stringify(
+      {
+        settingsError: settings.error,
+        publicationsError: jobs.error,
+        countsErrors: counts.map((c, i) => ({
+          status: [
+            "queued",
+            "published",
+            "needs_review",
+            "failed",
+          ][i],
+          error: c.error,
+        })),
+      },
+      null,
+      2
+    )
+  );
 
   throw new Error("Publisher database unavailable");
 }
