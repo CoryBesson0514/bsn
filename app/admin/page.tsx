@@ -264,6 +264,11 @@ export default async function AdminPage() {
             Popup Manager
           </a>
 
+          <Link href="/admin/social">
+            <span>◎</span>
+            Social Publisher
+          </Link>
+
           <a href="#pages">
             <span>▤</span>
             Website pages

@@ -1,22 +1,46 @@
-import { auth } from '../../../auth';
-import { createClient } from '@supabase/supabase-js';
-import { notFound, redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
-import Link from 'next/link';
-import styles from './social.module.css';
+import { auth } from "../../../auth";
+import { createClient } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import Link from "next/link";
+import styles from "./social.module.css";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+// =========================================
+// BSN — ADMIN AUTHENTICATION
+// =========================================
+
 async function admin() {
   const session = await auth();
-  if (!session?.user) redirect('/login');
-  const allowed = process.env.BSN_ADMIN_ID;
-  const user = session.user as {id?: string; email?: string | null};
-  if (!allowed || (user.id !== allowed && user.email !== allowed)) notFound();
-  const url=process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if(!url||!key) throw new Error('Missing Supabase environment');
-  return createClient(url,key,{auth:{persistSession:false}});
+  const adminEmail = process.env.ADMIN_EMAIL;
+
+  if (
+    !adminEmail ||
+    !session?.user?.email ||
+    session.user.email.trim().toLowerCase() !==
+      adminEmail.trim().toLowerCase()
+  ) {
+    redirect("/login");
+  }
+
+  const url =
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !key) {
+    throw new Error("Missing Supabase environment variables");
+  }
+
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
 }
+
 async function changeMode(form:FormData) {
   'use server';
   const db=await admin(); const mode=String(form.get('mode'));
