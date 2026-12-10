@@ -136,17 +136,23 @@ export default async function AdminPage() {
     {
       number: "03",
       name: "Motion",
-      description: "Audiovisual production and backstage.",
+      description: "The story behind BSN.",
       href: "/motion",
     },
-    {
+        {
       number: "04",
+      name: "About",
+      description: "Personal",
+      href: "/about",
+    },
+    {
+      number: "05",
       name: "Coming Soon",
       description: "Pre-launch landing page.",
       href: "/coming-soon",
     },
     {
-      number: "05",
+      number: "06",
       name: "Maintenance",
       description: "Temporary maintenance landing page.",
       href: "/maintenance",
