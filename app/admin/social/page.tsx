@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 // =========================================
-// BSN — CONFIGURATION
+// BSN — SOCIAL PUBLISHER
 // =========================================
 
 const STATUSES = [
@@ -18,6 +18,43 @@ const STATUSES = [
   "needs_review",
   "failed",
 ] as const;
+
+const FILTERS = [
+  { value: "all", label: "All publications" },
+  { value: "queued", label: "In queue" },
+  { value: "published", label: "Published" },
+  { value: "needs_review", label: "Review" },
+  { value: "failed", label: "Failed" },
+] as const;
+
+const STATUS_LABELS: Record<string, string> = {
+  queued: "In queue",
+  published: "Published",
+  needs_review: "Needs review",
+  failed: "Failed",
+};
+
+type PageProps = {
+  searchParams: Promise<{
+    status?: string;
+    page?: string;
+  }>;
+};
+
+type Publication = {
+  id: string | number;
+  title: string | null;
+  status: string;
+  paths: string[] | null;
+  caption: string | null;
+  captured_at: string | null;
+  updated_at?: string | null;
+  instagram_id?: string | null;
+  container_id?: string | null;
+  error?: string | null;
+};
+
+const PAGE_SIZE = 12;
 
 // =========================================
 // ADMIN AUTHENTICATION
@@ -71,7 +108,8 @@ async function changeMode(form: FormData) {
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    console.error("[BSN SOCIAL MODE]", error.message);
+    throw new Error("Unable to update publication mode");
   }
 
   revalidatePath("/admin/social");
@@ -125,7 +163,8 @@ async function changeHours(form: FormData) {
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    console.error("[BSN SOCIAL HOURS]", error.message);
+    throw new Error("Unable to update schedule");
   }
 
   revalidatePath("/admin/social");
@@ -177,7 +216,8 @@ async function changeCaption(form: FormData) {
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    console.error("[BSN SOCIAL CAPTION]", error.message);
+    throw new Error("Unable to update caption");
   }
 
   revalidatePath("/admin/social");
@@ -187,13 +227,69 @@ async function changeCaption(form: FormData) {
 // REFRESH PAGE
 // =========================================
 
-async function refreshSocial() {
+async function refreshSocial(form: FormData) {
   "use server";
 
   await requireAdmin();
 
+  const status = String(form.get("status") || "all");
+  const rawPage = Number(form.get("page") || 1);
+
+  const safeStatus = FILTERS.some(
+    (filter) => filter.value === status
+  )
+    ? status
+    : "all";
+
+  const safePage =
+    Number.isSafeInteger(rawPage) && rawPage > 0
+      ? Math.min(rawPage, 100000)
+      : 1;
+
   revalidatePath("/admin/social");
-  redirect("/admin/social");
+
+  redirect(
+    `/admin/social?status=${safeStatus}&page=${safePage}`
+  );
+}
+
+// =========================================
+// DATE FORMATTER
+// =========================================
+
+function formatDate(value?: string | null) {
+  if (!value) {
+    return "Unknown date";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown date";
+  }
+
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Paris",
+  }).format(date);
+}
+
+function formatHour(value: unknown) {
+  const hour = Number(value);
+
+  if (
+    !Number.isInteger(hour) ||
+    hour < 0 ||
+    hour > 23
+  ) {
+    return "--:--";
+  }
+
+  return `${String(hour).padStart(2, "0")}:00`;
 }
 
 // =========================================
@@ -203,188 +299,7 @@ async function refreshSocial() {
 function DatabaseUnavailable() {
   return (
     <main className={styles.page}>
-      <Link
-        href="/admin"
-        className={styles.back}
-      >
-        ← Back to dashboard
-      </Link>
-
-      <p className={styles.kicker}>
-        BSN / MANAGEMENT / SOCIAL
-      </p>
-
-      <h1>
-        Social Publisher<span>.</span>
-      </h1>
-
-      <section className={styles.panel}>
-        <h2>Database unavailable</h2>
-
-        <p className={styles.error}>
-          Unable to connect to the BSN Publisher
-          database.
-        </p>
-
-        <p>
-          Check the database configuration and
-          Supabase service status.
-        </p>
-
-        <form
-          action={refreshSocial}
-          className={styles.controls}
-        >
-          <button type="submit">
-            Retry connection
-          </button>
-        </form>
-      </section>
-    </main>
-  );
-}
-
-// =========================================
-// SOCIAL PUBLISHER PAGE
-// =========================================
-
-export default async function SocialPage() {
-  await requireAdmin();
-
-  try {
-    const db = getSupabase();
-
-    const [settings, jobs, ...counts] =
-      await Promise.all([
-        db
-          .from("bsn_publisher_settings")
-          .select("*")
-          .eq("id", 1)
-          .single(),
-
-        db
-          .from("bsn_publications")
-          .select("*")
-          .order("captured_at", {
-            ascending: true,
-          })
-          .limit(100),
-
-        ...STATUSES.map((status) =>
-          db
-            .from("bsn_publications")
-            .select("id", {
-              count: "exact",
-              head: true,
-            })
-            .eq("status", status)
-        ),
-      ]);
-
-    // DATABASE DIAGNOSTICS
-
-    if (
-      settings.error ||
-      !settings.data ||
-      jobs.error ||
-      counts.some((count) => count.error)
-    ) {
-      console.error("[BSN SOCIAL V3]", {
-        settings: {
-          status: settings.status,
-          code: settings.error?.code,
-          message: settings.error?.message?.slice(
-            0,
-            500
-          ),
-        },
-
-        publications: {
-          status: jobs.status,
-          code: jobs.error?.code,
-          message: jobs.error?.message?.slice(
-            0,
-            500
-          ),
-        },
-
-        counts: counts.map((count, i) => ({
-          name: STATUSES[i],
-          status: count.status,
-          code: count.error?.code,
-          message: count.error?.message?.slice(
-            0,
-            500
-          ),
-        })),
-      });
-
-      return <DatabaseUnavailable />;
-    }
-
-    const cfg = settings.data;
-
-    const mode = String(
-      cfg.mode || "unknown"
-    ).toUpperCase();
-
-    const hours =
-      Array.isArray(cfg.hours)
-        ? cfg.hours
-        : [];
-
-    // =========================================
-    // GENERATE PUBLICATION PREVIEWS
-    // =========================================
-
-    const items = await Promise.all(
-      (jobs.data || []).map(async (job) => {
-        const paths = Array.isArray(job.paths)
-          ? job.paths
-          : [];
-
-        let preview: string | null = null;
-
-        if (
-          typeof paths[0] === "string" &&
-          paths[0]
-        ) {
-          try {
-            const { data, error } = await db.storage
-              .from("bsn-instagram")
-              .createSignedUrl(paths[0], 900);
-
-            if (error) {
-              console.warn(
-                "[BSN SOCIAL] Preview unavailable:",
-                job.id,
-                error.message
-              );
-            }
-
-            preview = data?.signedUrl || null;
-          } catch {
-            console.warn(
-              "[BSN SOCIAL] Preview failed:",
-              job.id
-            );
-          }
-        }
-
-        return {
-          ...job,
-          paths,
-          preview,
-        };
-      })
-    );
-
-    // =========================================
-    // PAGE RENDERING
-    // =========================================
-
-    return (
-      <main className={styles.page}>
+      <div className={styles.container}>
         <Link
           href="/admin"
           className={styles.back}
@@ -400,217 +315,932 @@ export default async function SocialPage() {
           Social Publisher<span>.</span>
         </h1>
 
-        <p>
-          Instagram automation · Europe/Paris · {mode}
-        </p>
-
-        {/* METRICS */}
-
-        <section className={styles.metrics}>
-          {[
-            "Queued",
-            "Published",
-            "Review",
-            "Failed",
-          ].map((name, i) => (
-            <div key={name}>
-              <small>{name}</small>
-              <strong>
-                {counts[i].count ?? "—"}
-              </strong>
-            </div>
-          ))}
-        </section>
-
-        {/* PUBLICATION CONTROL */}
-
         <section className={styles.panel}>
-          <h2>Publication control</h2>
+          <div className={styles.sectionLabel}>
+            CONNECTION ERROR
+          </div>
 
-          <p>
-            Preview generates captions only.
-            Live sends real Instagram posts.
-            Pause does not cancel a request
-            already sent to Meta.
+          <h2>Database unavailable</h2>
+
+          <p className={styles.error}>
+            Unable to connect to the BSN Publisher
+            database.
           </p>
 
-          <form
-            action={changeMode}
-            className={styles.controls}
-          >
-            <button name="mode" value="paused">
-              Pause
-            </button>
+          <p>
+            Check the Supabase connection and
+            environment configuration.
+          </p>
 
-            <button name="mode" value="preview">
-              Generate previews
-            </button>
-
-            <label>
-              <input
-                type="checkbox"
-                name="confirm"
-                value="yes"
-              />
-
-              {" "}
-              I authorize real Instagram publications
-            </label>
-
-            <button name="mode" value="live">
-              Go live
-            </button>
-          </form>
-
-          <form
-            action={changeHours}
-            className={styles.controls}
-          >
-            <label>
-              First hour
-
-              <input
-                type="number"
-                name="first"
-                min="0"
-                max="23"
-                required
-                defaultValue={hours[0] ?? 12}
-              />
-            </label>
-
-            <label>
-              Second hour
-
-              <input
-                type="number"
-                name="second"
-                min="0"
-                max="23"
-                required
-                defaultValue={hours[1] ?? 18}
-              />
-            </label>
-
+          <form action={refreshSocial}>
             <button type="submit">
-              Save schedule
+              Retry connection
             </button>
           </form>
         </section>
+      </div>
+    </main>
+  );
+}
 
-        {/* PUBLICATION QUEUE */}
+// =========================================
+// SOCIAL PUBLISHER PAGE
+// =========================================
 
-        <section>
-          <h2>Publication queue</h2>
+export default async function SocialPage({
+  searchParams,
+}: PageProps) {
+  await requireAdmin();
 
-          <p>
-            Showing up to 100 entries.
-            Refresh to see new uploads.
-          </p>
+  const params = await searchParams;
 
-          <form
-            action={refreshSocial}
-            className={styles.controls}
-          >
-            <button type="submit">
-              Refresh queue
-            </button>
-          </form>
+  const filter = FILTERS.some(
+    (item) => item.value === params.status
+  )
+    ? params.status!
+    : "all";
 
-          {items.length === 0 && (
-            <p>No publications in the queue.</p>
-          )}
+  const requestedPage = Number(params.page || 1);
 
-          {items.map((job) => (
-            <article
-              key={job.id}
-              className={styles.job}
+  const currentPage =
+    Number.isSafeInteger(requestedPage) &&
+    requestedPage > 0
+      ? Math.min(requestedPage, 100000)
+      : 1;
+
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  try {
+    const db = getSupabase();
+
+    // =========================================
+    // PUBLICATION QUERY
+    // =========================================
+
+    let publicationsQuery = db
+      .from("bsn_publications")
+      .select("*", { count: "exact" });
+
+    if (filter !== "all") {
+      publicationsQuery =
+        publicationsQuery.eq("status", filter);
+    }
+
+    publicationsQuery = publicationsQuery
+      .order("captured_at", {
+        ascending: filter !== "published",
+        nullsFirst: false,
+      })
+      .order("id", {
+        ascending: true,
+      })
+      .range(from, to);
+
+    // =========================================
+    // LOAD DATABASE
+    // =========================================
+
+    const [settings, jobs, ...counts] =
+      await Promise.all([
+        db
+          .from("bsn_publisher_settings")
+          .select("*")
+          .eq("id", 1)
+          .single(),
+
+        publicationsQuery,
+
+        ...STATUSES.map((status) =>
+          db
+            .from("bsn_publications")
+            .select("id", {
+              count: "exact",
+              head: true,
+            })
+            .eq("status", status)
+        ),
+      ]);
+
+    if (
+      settings.error ||
+      !settings.data ||
+      jobs.error ||
+      counts.some((count) => count.error)
+    ) {
+      console.error("[BSN SOCIAL V4]", {
+        settings: {
+          status: settings.status,
+          code: settings.error?.code,
+          message:
+            settings.error?.message?.slice(0, 500),
+        },
+
+        publications: {
+          status: jobs.status,
+          code: jobs.error?.code,
+          message:
+            jobs.error?.message?.slice(0, 500),
+        },
+
+        counts: counts.map((count, i) => ({
+          name: STATUSES[i],
+          status: count.status,
+          message:
+            count.error?.message?.slice(0, 500),
+        })),
+      });
+
+      return <DatabaseUnavailable />;
+    }
+
+    // =========================================
+    // SETTINGS
+    // =========================================
+
+    const cfg = settings.data;
+
+    const mode = String(
+      cfg.mode || "unknown"
+    ).toLowerCase();
+
+    const hours = Array.isArray(cfg.hours)
+      ? cfg.hours
+      : [];
+
+    const total = jobs.count ?? 0;
+
+    const totalPages = Math.max(
+      1,
+      Math.ceil(total / PAGE_SIZE)
+    );
+
+    const metrics = [
+      {
+        label: "In queue",
+        status: "queued",
+        count: counts[0].count ?? 0,
+      },
+      {
+        label: "Published",
+        status: "published",
+        count: counts[1].count ?? 0,
+      },
+      {
+        label: "Needs review",
+        status: "needs_review",
+        count: counts[2].count ?? 0,
+      },
+      {
+        label: "Failed",
+        status: "failed",
+        count: counts[3].count ?? 0,
+      },
+    ];
+
+    // =========================================
+    // GENERATE ALL IMAGE PREVIEWS
+    // =========================================
+
+    const publications =
+      (jobs.data || []) as Publication[];
+
+    const allPaths = Array.from(
+      new Set(
+        publications.flatMap((job) =>
+          Array.isArray(job.paths)
+            ? job.paths.filter(
+                (path): path is string =>
+                  typeof path === "string" &&
+                  path.length > 0
+              )
+            : []
+        )
+      )
+    );
+
+    const previewMap = new Map<string, string>();
+
+    // Batch signed URLs to reduce requests.
+    for (let i = 0; i < allPaths.length; i += 100) {
+      const batch = allPaths.slice(i, i + 100);
+
+      try {
+        const { data, error } = await db.storage
+          .from("bsn-instagram")
+          .createSignedUrls(batch, 900);
+
+        if (error) {
+          console.warn(
+            "[BSN SOCIAL PREVIEWS]",
+            error.message
+          );
+
+          continue;
+        }
+
+        for (const image of data || []) {
+          if (image.path && image.signedUrl) {
+            previewMap.set(
+              image.path,
+              image.signedUrl
+            );
+          }
+        }
+      } catch (error) {
+        console.warn(
+          "[BSN SOCIAL PREVIEWS] Storage unavailable",
+          error instanceof Error
+            ? error.message
+            : "Unknown error"
+        );
+      }
+    }
+
+    const items = publications.map((job) => {
+      const paths = Array.isArray(job.paths)
+        ? job.paths.filter(
+            (path): path is string =>
+              typeof path === "string" &&
+              path.length > 0
+          )
+        : [];
+
+      return {
+        ...job,
+        paths,
+        previews: paths.map(
+          (path) => previewMap.get(path) || null
+        ),
+      };
+    });
+
+    // =========================================
+    // PAGE RENDERING
+    // =========================================
+
+    return (
+      <main className={styles.page}>
+        <div className={styles.container}>
+
+          {/* TOP BAR */}
+
+          <header className={styles.topbar}>
+            <Link
+              href="/admin"
+              className={styles.back}
             >
-              {job.preview && (
-                <img
-                  src={job.preview}
-                  alt="Publication preview"
-                  loading="lazy"
-                />
-              )}
+              <span>←</span> Back to dashboard
+            </Link>
 
+            <span className={styles.reference}>
+              BSN / SOCIAL / 01
+            </span>
+          </header>
+
+          {/* HEADER */}
+
+          <section className={styles.header}>
+            <div>
+              <p className={styles.kicker}>
+                MANAGEMENT / INSTAGRAM
+              </p>
+
+              <h1>
+                Social Publisher<span>.</span>
+              </h1>
+
+              <p className={styles.description}>
+                Manage, preview and schedule your
+                Instagram publications.
+              </p>
+            </div>
+
+            <div
+              className={`${styles.modeBadge} ${
+                mode === "live"
+                  ? styles.modeLive
+                  : mode === "preview"
+                    ? styles.modePreview
+                    : styles.modePaused
+              }`}
+            >
+              <span className={styles.statusDot} />
+
+              {mode.toUpperCase()}
+            </div>
+          </section>
+
+          {/* METRICS */}
+
+          <section className={styles.metrics}>
+            {metrics.map((metric, index) => (
+              <Link
+                key={metric.status}
+                href={`/admin/social?status=${metric.status}`}
+                className={`${styles.metric} ${
+                  filter === metric.status
+                    ? styles.metricActive
+                    : ""
+                }`}
+              >
+                <div className={styles.metricTop}>
+                  <span>{metric.label}</span>
+
+                  <small>
+                    0{index + 1}
+                  </small>
+                </div>
+
+                <strong>
+                  {String(metric.count).padStart(2, "0")}
+                </strong>
+
+                <span className={styles.metricArrow}>
+                  ↗
+                </span>
+              </Link>
+            ))}
+          </section>
+
+          {/* CONTROL PANELS */}
+
+          <section className={styles.controlGrid}>
+
+            {/* PUBLICATION MODE */}
+
+            <div className={styles.panel}>
+              <span className={styles.sectionLabel}>
+                01 — AUTOMATION
+              </span>
+
+              <h2>Publication control</h2>
+
+              <p>
+                Manage the automatic Instagram
+                publishing process.
+              </p>
+
+              <div className={styles.currentMode}>
+                <span>Current mode</span>
+                <strong>{mode.toUpperCase()}</strong>
+              </div>
+
+              <form action={changeMode}>
+                <div className={styles.modeButtons}>
+                  <button
+                    name="mode"
+                    value="paused"
+                    className={
+                      mode === "paused"
+                        ? styles.selectedButton
+                        : ""
+                    }
+                  >
+                    Pause
+                  </button>
+
+                  <button
+                    name="mode"
+                    value="preview"
+                    className={
+                      mode === "preview"
+                        ? styles.selectedButton
+                        : ""
+                    }
+                  >
+                    Generate previews
+                  </button>
+                </div>
+
+                <label className={styles.confirmation}>
+                  <input
+                    type="checkbox"
+                    name="confirm"
+                    value="yes"
+                  />
+
+                  <span>
+                    I authorize real Instagram
+                    publications.
+                  </span>
+                </label>
+
+                <button
+                  name="mode"
+                  value="live"
+                  className={styles.liveButton}
+                >
+                  Go live <span>↗</span>
+                </button>
+              </form>
+
+              <p className={styles.panelNote}>
+                Preview mode generates captions
+                without publishing. Pausing does not
+                cancel requests already sent to Meta.
+              </p>
+            </div>
+
+            {/* SCHEDULE */}
+
+            <div className={styles.panel}>
+              <span className={styles.sectionLabel}>
+                02 — SCHEDULE
+              </span>
+
+              <h2>Daily schedule</h2>
+
+              <p>
+                Two daily publication slots.
+                Timezone: Europe/Paris.
+              </p>
+
+              <div className={styles.schedulePreview}>
+                <div>
+                  <small>FIRST PUBLICATION</small>
+
+                  <strong>
+                    {formatHour(hours[0] ?? 12)}
+                  </strong>
+                </div>
+
+                <div>
+                  <small>SECOND PUBLICATION</small>
+
+                  <strong>
+                    {formatHour(hours[1] ?? 18)}
+                  </strong>
+                </div>
+              </div>
+
+              <form
+                action={changeHours}
+                className={styles.scheduleForm}
+              >
+                <label>
+                  First hour
+
+                  <input
+                    type="number"
+                    name="first"
+                    min="0"
+                    max="23"
+                    required
+                    defaultValue={hours[0] ?? 12}
+                  />
+                </label>
+
+                <label>
+                  Second hour
+
+                  <input
+                    type="number"
+                    name="second"
+                    min="0"
+                    max="23"
+                    required
+                    defaultValue={hours[1] ?? 18}
+                  />
+                </label>
+
+                <button type="submit">
+                  Save schedule
+                </button>
+              </form>
+
+              <p className={styles.panelNote}>
+                These are configured publication
+                slots. Actual publishing depends on
+                the automation worker.
+              </p>
+            </div>
+          </section>
+
+          {/* PUBLICATION MANAGER */}
+
+          <section className={styles.publications}>
+            <div className={styles.publicationsHeader}>
               <div>
-                <small>
-                  {String(
-                    job.status || "unknown"
-                  ).toUpperCase()}
-                  {" · "}
-                  {job.paths.length} image(s)
-                </small>
+                <span className={styles.sectionLabel}>
+                  03 — CONTENT MANAGER
+                </span>
 
-                <h3>{job.title}</h3>
+                <h2>Publications.</h2>
 
                 <p>
-                  {job.captured_at
-                    ? new Date(
-                        job.captured_at
-                      ).toLocaleString("fr-FR", {
-                        timeZone: "Europe/Paris",
-                      })
-                    : "Unknown capture date"}
+                  Browse your scheduled and published
+                  Instagram content.
+                </p>
+              </div>
+
+              <form action={refreshSocial}>
+                <input
+                  type="hidden"
+                  name="status"
+                  value={filter}
+                />
+
+                <input
+                  type="hidden"
+                  name="page"
+                  value={currentPage}
+                />
+
+                <button type="submit">
+                  ↻ Refresh
+                </button>
+              </form>
+            </div>
+
+            {/* FILTERS */}
+
+            <nav
+              className={styles.tabs}
+              aria-label="Publication filters"
+            >
+              {FILTERS.map((item) => (
+                <Link
+                  key={item.value}
+                  href={`/admin/social?status=${item.value}`}
+                  className={`${styles.tab} ${
+                    filter === item.value
+                      ? styles.tabActive
+                      : ""
+                  }`}
+                  aria-current={
+                    filter === item.value
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className={styles.resultsBar}>
+              <span>
+                {total} publication{total !== 1 ? "s" : ""}
+              </span>
+
+              <span>
+                {filter === "published"
+                  ? "Newest capture first"
+                  : "Oldest capture first"}
+              </span>
+            </div>
+
+            {/* EMPTY STATE */}
+
+            {items.length === 0 && (
+              <div className={styles.empty}>
+                <span className={styles.emptyIcon}>
+                  ▧
+                </span>
+
+                <h3>No publications found.</h3>
+
+                <p>
+                  {filter === "all" ||
+                  filter === "queued"
+                    ? "Imported photos will appear here when they are added to the publication queue."
+                    : "There are no publications on this page matching the selected status."}
                 </p>
 
-                {job.status === "queued" ? (
-                  <form action={changeCaption}>
-                    <input
-                      type="hidden"
-                      name="id"
-                      value={job.id}
-                    />
-
-                    <textarea
-                      name="caption"
-                      rows={4}
-                      maxLength={2200}
-                      defaultValue={
-                        job.caption || ""
-                      }
-                      placeholder="Awaiting AI preview…"
-                    />
-
-                    <button type="submit">
-                      Save caption
-                    </button>
-                  </form>
-                ) : (
-                  <p>{job.caption}</p>
-                )}
-
-                {job.error && (
-                  <p className={styles.error}>
-                    {job.error}
-                  </p>
-                )}
-
-                {job.instagram_id && (
-                  <small>
-                    Instagram ID: {job.instagram_id}
-                  </small>
-                )}
-
-                {job.container_id && (
-                  <small>
-                    {" · "}
-                    Container: {job.container_id}
-                  </small>
+                {filter !== "all" && (
+                  <Link href="/admin/social">
+                    View all publications ↗
+                  </Link>
                 )}
               </div>
-            </article>
-          ))}
-        </section>
+            )}
+
+            {/* INSTAGRAM GRID */}
+
+            <div className={styles.publicationGrid}>
+              {items.map((job) => (
+                <article
+                  key={job.id}
+                  className={styles.job}
+                >
+
+                  {/* INSTAGRAM HEADER */}
+
+                  <header className={styles.postHeader}>
+                    <div className={styles.avatar}>
+                      B.
+                    </div>
+
+                    <div className={styles.postIdentity}>
+                      <strong>BSN</strong>
+
+                      <small>
+                        Independent Creative Studio
+                      </small>
+                    </div>
+
+                    <span className={styles.postMenu}>
+                      •••
+                    </span>
+                  </header>
+
+                  {/* IMAGE CAROUSEL */}
+
+                  <div className={styles.media}>
+                    <span
+                      className={`${styles.postStatus} ${
+                        job.status === "published"
+                          ? styles.statusPublished
+                          : job.status === "queued"
+                            ? styles.statusQueued
+                            : job.status === "failed"
+                              ? styles.statusFailed
+                              : styles.statusReview
+                      }`}
+                    >
+                      {STATUS_LABELS[job.status] ||
+                        job.status}
+                    </span>
+
+                    {job.paths.length > 1 && (
+                      <span className={styles.imageCount}>
+                        ▣ {job.paths.length}
+                      </span>
+                    )}
+
+                    {job.previews.length > 0 ? (
+                      <div
+                        className={styles.carousel}
+                        tabIndex={0}
+                        aria-label="Publication images. Scroll horizontally to browse."
+                      >
+                        {job.previews.map(
+                          (preview, index) => (
+                            <div
+                              key={`${job.id}-${index}`}
+                              id={`photo-${job.id}-${index}`}
+                              className={styles.slide}
+                            >
+                              {preview ? (
+                                <img
+                                  src={preview}
+                                  alt={`${job.title || "Publication"} — ${index + 1}`}
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <div
+                                  className={
+                                    styles.noImage
+                                  }
+                                >
+                                  <span>▧</span>
+                                  <small>
+                                    Preview unavailable
+                                  </small>
+                                </div>
+                              )}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    ) : (
+                      <div className={styles.noImage}>
+                        <span>▧</span>
+                        <small>No image available</small>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* CAROUSEL NAVIGATION */}
+
+                  {job.previews.length > 1 && (
+                    <div className={styles.thumbnailBar}>
+                      {job.previews.map(
+                        (preview, index) => (
+                          <a
+                            key={index}
+                            href={`#photo-${job.id}-${index}`}
+                            className={styles.thumbnail}
+                            aria-label={`View image ${index + 1}`}
+                          >
+                            {preview ? (
+                              <img
+                                src={preview}
+                                alt={`Image ${index + 1}`}
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span>{index + 1}</span>
+                            )}
+                          </a>
+                        )
+                      )}
+                    </div>
+                  )}
+
+                  {/* INSTAGRAM PREVIEW */}
+
+                  <div className={styles.postBody}>
+                    <div className={styles.postActions}>
+                      <span>♡</span>
+                      <span>♧</span>
+                      <span>➤</span>
+
+                      <span
+                        className={styles.bookmark}
+                      >
+                        ♧
+                      </span>
+                    </div>
+
+                    <span className={styles.previewLabel}>
+                      INSTAGRAM PREVIEW
+                    </span>
+
+                    <h3>
+                      {job.title || "Untitled publication"}
+                    </h3>
+
+                    <p className={styles.caption}>
+                      <strong>BSN </strong>
+
+                      {job.caption ||
+                        "Caption awaiting generation."}
+                    </p>
+
+                    <div className={styles.postMeta}>
+                      <span>
+                        {job.paths.length} image
+                        {job.paths.length !== 1
+                          ? "s"
+                          : ""}
+                      </span>
+
+                      <span>·</span>
+
+                      <span>
+                        {job.paths.length > 1
+                          ? "Carousel"
+                          : "Photo"}
+                      </span>
+                    </div>
+
+                    <div className={styles.date}>
+                      Capture date:{" "}
+                      {formatDate(job.captured_at)}
+                    </div>
+
+                    {/* CAPTION EDITOR */}
+
+                    {job.status === "queued" && (
+                      <details className={styles.editor}>
+                        <summary>
+                          Edit caption
+                          <span>+</span>
+                        </summary>
+
+                        <form action={changeCaption}>
+                          <input
+                            type="hidden"
+                            name="id"
+                            value={job.id}
+                          />
+
+                          <textarea
+                            name="caption"
+                            rows={6}
+                            required
+                            maxLength={2200}
+                            defaultValue={
+                              job.caption || ""
+                            }
+                            placeholder="Write an Instagram caption..."
+                          />
+
+                          <small>
+                            5 unique hashtags required,
+                            including #BSN.
+                          </small>
+
+                          <button type="submit">
+                            Save caption
+                          </button>
+                        </form>
+                      </details>
+                    )}
+
+                    {/* PUBLISHED INFORMATION */}
+
+                    {job.status === "published" && (
+                      <div className={styles.publishedInfo}>
+                        <span>✓</span>
+
+                        <div>
+                          <strong>
+                            Published on Instagram
+                          </strong>
+
+                          {job.instagram_id && (
+                            <small>
+                              ID: {job.instagram_id}
+                            </small>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* PUBLICATION ERRORS */}
+
+                    {job.error && (
+                      <details className={styles.errorBox}>
+                        <summary>
+                          Publication error
+                        </summary>
+
+                        <p>{job.error}</p>
+                      </details>
+                    )}
+
+                    {job.container_id && (
+                      <details
+                        className={styles.technicalInfo}
+                      >
+                        <summary>
+                          Technical information
+                        </summary>
+
+                        <small>
+                          Container: {job.container_id}
+                        </small>
+                      </details>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* PAGINATION */}
+
+            {(totalPages > 1 ||
+              currentPage > 1) && (
+              <nav
+                className={styles.pagination}
+                aria-label="Publication pages"
+              >
+                {currentPage > 1 ? (
+                  <Link
+                    href={`/admin/social?status=${filter}&page=${currentPage - 1}`}
+                  >
+                    ← Previous
+                  </Link>
+                ) : (
+                  <span
+                    className={styles.disabledLink}
+                  >
+                    ← Previous
+                  </span>
+                )}
+
+                <span>
+                  Page {currentPage} / {totalPages}
+                </span>
+
+                {currentPage < totalPages ? (
+                  <Link
+                    href={`/admin/social?status=${filter}&page=${currentPage + 1}`}
+                  >
+                    Next →
+                  </Link>
+                ) : (
+                  <span
+                    className={styles.disabledLink}
+                  >
+                    Next →
+                  </span>
+                )}
+              </nav>
+            )}
+          </section>
+
+          {/* FOOTER */}
+
+          <footer className={styles.footer}>
+            <span>BSN — Independent Creative Studio</span>
+
+            <span>
+              Social Publisher / Management System
+            </span>
+          </footer>
+        </div>
       </main>
     );
   } catch (error) {
     console.error(
-      "[BSN SOCIAL] Connection failed:",
+      "[BSN SOCIAL V4] Connection failed:",
       error instanceof Error
         ? error.message
-        : "Unknown database error"
+        : "Unknown error"
     );
 
     return <DatabaseUnavailable />;
