@@ -1,62 +1,70 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 // =========================================
-// BSN — SUPABASE CONFIGURATION
+// BSN — SUPABASE CONFIGURATION V3
 // =========================================
 
 const EXPECTED_PROJECT = "zjnwxebojwclwslarshj";
+
+const EXPECTED_URL =
+  `https://${EXPECTED_PROJECT}.supabase.co`;
 
 // =========================================
 // SUPABASE CONNECTION
 // =========================================
 
 export function getSupabase() {
-  const url = "https://zjnwxebojwclwslarshj.supabase.co";
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    EXPECTED_URL;
 
-  const key =
-     process.env.BSN_DATABASE_SECRET?.trim();
+  const secret =
+    process.env.BSN_DATABASE_SECRET?.trim();
 
-  console.log("[BSN DATABASE V2]", {
+  const legacyKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  const key = secret || legacyKey;
+
+  const keySource = secret
+    ? "BSN_DATABASE_SECRET"
+    : legacyKey
+      ? "SUPABASE_SERVICE_ROLE_KEY"
+      : "Missing";
+
+  console.log("[BSN DATABASE V3]", {
     url,
     expectedProject: EXPECTED_PROJECT,
-    environment: process.env.VERCEL_ENV,
-    deployment: process.env.VERCEL_URL,
+    environment: process.env.VERCEL_ENV || "local",
+    deployment: process.env.VERCEL_URL || "localhost",
     hasKey: Boolean(key),
-    keyType: key?.startsWith("sb_secret_")
-      ? "Secret key"
-      : "Legacy or unknown",
+    keySource,
+    keyType: !key
+      ? "Missing"
+      : key.startsWith("sb_secret_")
+        ? "Secret key"
+        : "Legacy or unknown",
   });
 
-  // CHECK ENVIRONMENT VARIABLES
-
-  if (!url || !key) {
+  if (!key) {
     throw new Error(
-      "[BSN Supabase] Configuration missing."
+      "[BSN Supabase] Missing server database key."
     );
   }
 
-  // CHECK SUPABASE PROJECT
-
-  const hostname = new URL(url).hostname;
+  const parsedUrl = new URL(url);
 
   if (
-    hostname !== `${EXPECTED_PROJECT}.supabase.co`
+    parsedUrl.protocol !== "https:" ||
+    parsedUrl.hostname !== `${EXPECTED_PROJECT}.supabase.co`
   ) {
-    console.error(
-      "[BSN Supabase] Incorrect project:",
-      hostname
-    );
-
     throw new Error(
-      `[BSN] Incorrect Supabase project: ${hostname}`
+      `[BSN Supabase] Incorrect project: ${parsedUrl.hostname}`
     );
   }
 
-  // CREATE CLIENT
-
-  return createClient(url, key, {
+  return createClient(EXPECTED_URL, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
@@ -90,16 +98,14 @@ export async function getSiteSettings() {
     .single();
 
   if (error || !data) {
-    console.error("[BSN SITE SETTINGS V2]", {
+    console.error("[BSN SITE SETTINGS V3]", {
       status,
       code: error?.code,
       message: error?.message,
       details: error?.details,
     });
 
-    throw new Error(
-      "Unable to load site settings."
-    );
+    throw new Error("Unable to load site settings.");
   }
 
   return data;
@@ -127,16 +133,14 @@ export async function updateWebsiteMode(
     .single();
 
   if (error) {
-    console.error("[BSN WEBSITE MODE V2]", {
+    console.error("[BSN WEBSITE MODE V3]", {
       status,
       code: error.code,
       message: error.message,
       details: error.details,
     });
 
-    throw new Error(
-      "Unable to update website mode."
-    );
+    throw new Error("Unable to update website mode.");
   }
 
   console.log(
