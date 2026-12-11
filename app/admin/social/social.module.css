@@ -171,7 +171,7 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 30px;
 }
@@ -1206,4 +1206,52 @@
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+
+/* =========================================
+   INDIVIDUAL PUBLICATION MANAGEMENT
+========================================= */
+
+.notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  background: #80d5a50b;
+  border: 1px solid #80d5a540;
+  color: #a4d8b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice a { font-size: 11px; text-decoration: underline; }
+.noticeError { background: #d8464210; border-color: #d8464255; color: #ee837d; }
+.statusPaused { color: #dbb66b; }
+.statusDeleted { color: #a1a1a1; }
+
+.jobControls {
+  display: grid;
+  gap: 9px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.jobControls form { margin: 0; }
+.jobControls button { width: 100%; }
+.jobNote { font-size: 11px; }
+.page .pauseJobButton { color: #e7c68c; border-color: #dbb66b55; background: #dbb66b0b; }
+.page .pauseJobButton:hover { border-color: #dbb66b; background: #dbb66b19; }
+.page .resumeJobButton { color: #a4d8b8; border-color: #80d5a555; background: #80d5a50b; }
+.page .resumeJobButton:hover { border-color: #80d5a5; background: #80d5a519; }
+.deleteDetails { border: 1px solid #d8464235; background: #d8464208; padding: 12px; }
+.deleteDetails summary { cursor: pointer; color: #ee837d; font-size: 12px; }
+.deleteDetails .confirmation { margin: 12px 0; }
+.page .deleteJobButton { color: #ee837d; border-color: #d8464255; background: #d8464215; }
+.page .deleteJobButton:hover { border-color: #d84642; background: #d8464225; }
+
+@media (max-width: 1150px) and (min-width: 851px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

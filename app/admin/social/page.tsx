@@ -17,6 +17,8 @@ const STATUSES = [
   "published",
   "needs_review",
   "failed",
+  "paused",
+  "deleted",
 ] as const;
 
 const FILTERS = [
@@ -25,6 +27,8 @@ const FILTERS = [
   { value: "published", label: "Published" },
   { value: "needs_review", label: "Review" },
   { value: "failed", label: "Failed" },
+  { value: "paused", label: "Paused" },
+  { value: "deleted", label: "Deleted" },
 ] as const;
 
 const STATUS_LABELS: Record<string, string> = {
@@ -32,12 +36,28 @@ const STATUS_LABELS: Record<string, string> = {
   published: "Published",
   needs_review: "Needs review",
   failed: "Failed",
+  paused: "Paused",
+  deleted: "Deleted",
+  preparing: "Preparing",
+  publishing: "Publishing",
+};
+
+const NOTICES: Record<string, string> = {
+  paused: "Publication paused.",
+  queued: "Publication returned to the queue.",
+  deleted: "Publication removed from the queue. You can restore it from Deleted.",
+  restored: "Publication restored to Paused. Resume it when ready.",
+  confirmation_required: "Please confirm the action before continuing.",
+  invalid_action: "Invalid publication action.",
+  update_failed: "Unable to update this publication. Check the database configuration.",
+  status_changed: "This publication has changed status or no longer exists. No changes were made.",
 };
 
 type PageProps = {
   searchParams: Promise<{
     status?: string;
     page?: string;
+    notice?: string;
   }>;
 };
 
@@ -97,7 +117,7 @@ async function changeMode(form: FormData) {
     mode === "live" &&
     form.get("confirm") !== "yes"
   ) {
-    throw new Error("Confirmation required");
+    redirect("/admin/social?notice=confirmation_required");
   }
 
   const { error } = await db
@@ -211,7 +231,7 @@ async function changeCaption(form: FormData) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)
-    .eq("status", "queued")
+    .in("status", ["queued", "paused"])
     .select("id")
     .single();
 
@@ -221,6 +241,85 @@ async function changeCaption(form: FormData) {
   }
 
   revalidatePath("/admin/social");
+}
+
+// =========================================
+// INDIVIDUAL PUBLICATION MANAGEMENT
+// =========================================
+
+async function changePublicationStatus(form: FormData) {
+  "use server";
+
+  const db = await admin();
+  const id = String(form.get("id") || "").trim();
+  const action = String(form.get("intent") || "");
+  const requestedFilter = String(form.get("status") || "all");
+  const filter = FILTERS.some((item) => item.value === requestedFilter)
+    ? requestedFilter
+    : "all";
+
+  const finish = (notice: string): never => {
+    revalidatePath("/admin/social");
+    // Reset pagination after removing an item from a filter.
+    redirect(`/admin/social?status=${filter}&notice=${notice}`);
+  };
+
+  let from: string[];
+  let to: string;
+  let notice: string;
+
+  if (!id || id.length > 128) {
+    return finish("invalid_action");
+  }
+
+  switch (action) {
+    case "pause":
+      from = ["queued"];
+      to = "paused";
+      notice = "paused";
+      break;
+    case "resume":
+      from = ["paused"];
+      to = "queued";
+      notice = "queued";
+      break;
+    case "delete":
+      if (form.get("confirm_delete") !== "yes") {
+        return finish("confirmation_required");
+      }
+      from = ["queued", "paused"];
+      to = "deleted";
+      notice = "deleted";
+      break;
+    case "restore":
+      from = ["deleted"];
+      // Restore to Paused; a separate Resume action is required.
+      to = "paused";
+      notice = "restored";
+      break;
+    default:
+      return finish("invalid_action");
+  }
+
+  // Atomic status guard: never modify a job already claimed or published.
+  const { data, error } = await db
+    .from("bsn_publications")
+    .update({ status: to, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .in("status", from)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("[BSN SOCIAL STATUS]", error.code, error.message);
+    return finish("update_failed");
+  }
+
+  if (!data) {
+    return finish("status_changed");
+  }
+
+  return finish(notice);
 }
 
 // =========================================
@@ -385,6 +484,8 @@ export default async function SocialPage({
     if (filter !== "all") {
       publicationsQuery =
         publicationsQuery.eq("status", filter);
+    } else {
+      publicationsQuery = publicationsQuery.neq("status", "deleted");
     }
 
     publicationsQuery = publicationsQuery
@@ -475,28 +576,11 @@ export default async function SocialPage({
       Math.ceil(total / PAGE_SIZE)
     );
 
-    const metrics = [
-      {
-        label: "In queue",
-        status: "queued",
-        count: counts[0].count ?? 0,
-      },
-      {
-        label: "Published",
-        status: "published",
-        count: counts[1].count ?? 0,
-      },
-      {
-        label: "Needs review",
-        status: "needs_review",
-        count: counts[2].count ?? 0,
-      },
-      {
-        label: "Failed",
-        status: "failed",
-        count: counts[3].count ?? 0,
-      },
-    ];
+    const metrics = STATUSES.map((status, index) => ({
+      label: STATUS_LABELS[status] || status,
+      status,
+      count: counts[index].count ?? 0,
+    }));
 
     // =========================================
     // GENERATE ALL IMAGE PREVIEWS
@@ -630,6 +714,17 @@ export default async function SocialPage({
               {mode.toUpperCase()}
             </div>
           </section>
+
+          {params.notice && Object.prototype.hasOwnProperty.call(NOTICES, params.notice) && (
+            <div className={`${styles.notice} ${
+              ["confirmation_required", "invalid_action", "update_failed", "status_changed"].includes(params.notice)
+                ? styles.noticeError
+                : ""
+            }`} role="status">
+              <span>{NOTICES[params.notice]}</span>
+              <Link href={`/admin/social?status=${filter}`}>Dismiss ×</Link>
+            </div>
+          )}
 
           {/* METRICS */}
 
@@ -956,7 +1051,11 @@ export default async function SocialPage({
                             ? styles.statusQueued
                             : job.status === "failed"
                               ? styles.statusFailed
-                              : styles.statusReview
+                              : job.status === "paused"
+                                ? styles.statusPaused
+                                : job.status === "deleted"
+                                  ? styles.statusDeleted
+                                  : styles.statusReview
                       }`}
                     >
                       {STATUS_LABELS[job.status] ||
@@ -1091,9 +1190,50 @@ export default async function SocialPage({
                       {formatDate(job.captured_at)}
                     </div>
 
+                    {/* INDIVIDUAL PUBLICATION CONTROLS */}
+
+                    {(job.status === "queued" || job.status === "paused" || job.status === "deleted") && (
+                      <div className={styles.jobControls}>
+                        {job.status === "paused" && (
+                          <p className={styles.jobNote}>This publication is suspended individually.</p>
+                        )}
+                        {job.status === "deleted" && (
+                          <p className={styles.jobNote}>Removed from the queue. Original photos are preserved.</p>
+                        )}
+                        <form action={changePublicationStatus}>
+                          <input type="hidden" name="id" value={job.id} />
+                          <input type="hidden" name="status" value={filter} />
+                          <button
+                            type="submit"
+                            name="intent"
+                            value={job.status === "queued" ? "pause" : job.status === "paused" ? "resume" : "restore"}
+                            className={job.status === "queued" ? styles.pauseJobButton : styles.resumeJobButton}
+                          >
+                            {job.status === "queued" ? "Ⅱ  Pause publication" : job.status === "paused" ? "▶  Resume publication" : "↶  Restore to paused"}
+                          </button>
+                        </form>
+                        {job.status !== "deleted" && (
+                          <details className={styles.deleteDetails}>
+                            <summary>Remove publication</summary>
+                            <form action={changePublicationStatus}>
+                              <input type="hidden" name="id" value={job.id} />
+                              <input type="hidden" name="status" value={filter} />
+                              <label className={styles.confirmation}>
+                                <input type="checkbox" name="confirm_delete" value="yes" required />
+                                <span>Remove this publication from the queue. It can be restored later.</span>
+                              </label>
+                              <button type="submit" name="intent" value="delete" className={styles.deleteJobButton}>
+                                Confirm deletion
+                              </button>
+                            </form>
+                          </details>
+                        )}
+                      </div>
+                    )}
+
                     {/* CAPTION EDITOR */}
 
-                    {job.status === "queued" && (
+                    {(job.status === "queued" || job.status === "paused") && (
                       <details className={styles.editor}>
                         <summary>
                           Edit caption
