@@ -15,9 +15,7 @@ const EXPECTED_URL =
 // =========================================
 
 export function getSupabase() {
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-    EXPECTED_URL;
+  const url = EXPECTED_URL;
 
   const secret =
     process.env.BSN_DATABASE_SECRET?.trim();
